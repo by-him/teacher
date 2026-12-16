@@ -1749,9 +1749,7 @@ function drawHome(){
   var kpi=function(cls,ic,v,l){
     return '<div class="g-kpi"><span class="g-kic '+cls+'"><i class="fas fa-'+ic+'"></i></span><div><b>'+v+'</b><small>'+l+'</small></div></div>'
   };
-  var hero='<div class="g-hero"><div class="g-hi"><small>'+esc(today)+'</small><h1>أهلاً يا أستاذ</h1>'+
-    '<div class="g-chips"><span><i class="fas fa-users"></i> '+uids.length+' طالب</span><span><i class="fas fa-signal"></i> '+on.length+' متصل</span><span><i class="fas fa-file-pen"></i> '+liveEx+' امتحان مفتوح</span></div></div>'+
-    '</div>';
+  var hero='<div class="g-hero"><div class="g-hi"><small>'+esc(today)+'</small><h1>أهلاً يا أستاذ</h1></div></div>';
 
   var kpis='<div class="g-kpis">'+kpi('k1','user-graduate',uids.length,'طالب مسجّل')+kpi('k2','signal',on.length,'متصل الآن')+
     kpi('k3','file-pen',liveEx,'امتحان مفتوح')+kpi('k4','chart-simple',allH.length?avg+'%':'—','متوسط الدرجات')+'</div>';
@@ -1763,17 +1761,15 @@ function drawHome(){
     var n=hs.length,av=n?Math.round(hs.reduce(function(a,h){return a+(+h.score||0)},0)/n):null;
     var best=n?Math.max.apply(null,hs.map(function(h){return +h.score||0})):null;
     var yr=homeYear(u),code=(i.s&&i.s.code)||'';
-    var sub=[yr,code?('كود '+code):'',n?(n+' امتحان'):'لسه مفيش امتحانات'].filter(Boolean).join(' · ');
-    var chip=k?'<span class="g-chip kk"><i class="fas fa-ban"></i> موقوف</span>':
-      L.on?'<span class="g-chip on"><i></i> متصل الآن</span>':
-      '<span class="g-chip"><i class="fas fa-clock"></i> '+esc(ago(L.seen))+'</span>';
+    var sub=[code?('كود '+code):'',yr||''].filter(Boolean).join(' · ');
+    var chip=k?'<span class="g-chip kk"><i class="fas fa-ban"></i> موقوف</span>':'';
     var sc=last?Math.round(+last.score||0):null;
     return '<article class="g-st'+((L.on&&!k)?'':' off')+'">'+
       '<div class="g-st-h"><span class="g-av">'+avatar(u,44)+'<i class="g-dot'+((L.on&&!k)?' on':'')+'"></i></span>'+
       '<div class="g-st-t"><b>'+esc(i.name)+'</b><small>'+esc(sub)+'</small></div>'+chip+'</div>'+
       '<div class="g-st-n"><div><b>'+(n||'—')+'</b><small>امتحانات</small></div><div><b>'+(av==null?'—':av+'%')+'</b><small>المتوسط</small></div><div><b>'+(best==null?'—':best+'%')+'</b><small>أفضل درجة</small></div></div>'+
       '<div class="g-bar"><i style="width:'+Math.max(0,Math.min(100,av||0))+'%"></i></div>'+
-      '<div class="g-st-last">'+(last?'<i class="fas fa-bolt"></i><span>آخر نتيجة</span><b>'+esc(gTitle(last))+'</b><span class="g-sc '+homeSc(sc)+'">'+sc+'%</span><span class="g-t">'+esc(gAgo(gTime(last)))+'</span>':'<i class="fas fa-hourglass"></i><span>لسه مفيش نتايج</span>')+'</div>'+
+      '<div class="g-st-last">'+(last?'<i class="fas fa-bolt"></i><b>'+esc(gTitle(last))+'</b><span class="g-sc '+homeSc(sc)+'">'+sc+'%</span><span class="g-t">'+esc(gAgo(gTime(last)))+'</span>':'<i class="fas fa-hourglass"></i><span>لسه مفيش نتايج</span>')+'</div>'+
       '<div class="g-st-f"><button type="button" data-rec="'+esc(u)+'"><i class="fas fa-clock-rotate-left"></i> السجل</button><button type="button" class="solid" data-dm="'+esc(u)+'"><i class="fas fa-paper-plane"></i> رسالة</button></div>'+
       '</article>'
   }).join('');
@@ -1796,7 +1792,7 @@ function drawHome(){
   var topHtml='<div class="g-sec"><h2>أعلى الطلاب</h2><span class="g-count">'+top.length+'</span></div>'+
     '<div class="g-list g-board">'+(top.length?top.map(function(x,i){
       return '<div class="g-row'+(i===0?' top1':'')+'"><span class="g-rank r'+((i<3)?(i+1):'')+'">'+(i+1)+'</span>'+avatar(x.u,34)+
-        '<div class="g-rn"><b>'+esc(x.n)+'</b><small>'+x.c+' محاولة</small></div>'+
+        '<div class="g-rn"><b>'+esc(x.n)+'</b></div>'+
         '<span class="g-sc '+homeSc(x.a)+'">'+x.a+'%</span></div>'
     }).join(''):'<div class="g-empty">لسه مفيش نتايج تترتب</div>')+'</div>';
 
@@ -1980,7 +1976,7 @@ let sweeping=false;
 async function sweep(){if(sweeping||!READY)return;sweeping=true;try{for(const e of allExams()){const m=e.m;if(m.removed||!(+m.closesAt)||NOWT()<+m.closesAt||m.autoDelete===false)continue;await removeExam(e,'auto');toast('«'+e.title+'» انتهى واتمسح من القاعدة (النتايج في سجل الطلاب)',null,6000)}}catch(er){}sweeping=false}
 
 function drawExams(){const box=$('#pn-exams');
- if(!box.dataset.b){box.dataset.b=1;box.innerHTML='<div class="ph"><div><h1>الامتحانات</h1><p>أنشئ امتحان، اختار لونه وأيقونته، وحدد ميعاد نزوله وإغلاقه</p></div><div class="row"><button class="btn k" id="xbi"><i class="fas fa-box-archive"></i> إزالة الأساسية</button><button class="btn" id="nx"><i class="fas fa-plus"></i> امتحان جديد</button></div></div><div class="row" id="xf" style="margin-bottom:16px"></div><div id="xl" class="xg"></div>';
+ if(!box.dataset.b){box.dataset.b=1;box.innerHTML='<div class="ph"><div><h1>الامتحانات</h1><p>أنشئ امتحان، اختار لونه وأيقونته، وحدد ميعاد نزوله وإغلاقه</p></div></div><div class="x-acts"><button class="btn" id="nx"><i class="fas fa-plus"></i> امتحان جديد</button><button class="btn k" id="xbi"><i class="fas fa-box-archive"></i> إزالة الأساسية</button></div><div class="x-flt" id="xf"></div><div id="xl" class="xg"></div>';
   $('#nx').onclick=()=>wizard();$('#xbi').onclick=async()=>{const bl=allExams().filter(e=>!e.custom&&!e.m.removed);if(!bl.length)return toast('الأساسية اتشالت قبل كده');if(!confirm('تشيل الامتحانات الأساسية ('+bl.length+') من عند الطلاب؟ النتايج القديمة هتفضل في سجلهم.'))return;for(const e of bl)await removeExam(e,'teacher');toast('اتشالت')};
   $('#xf').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;box.dataset.f=b.dataset.f;drawExams()}}
  const f=box.dataset.f||'all',ex=allExams(),cnt=k=>ex.filter(e=>k==='all'?!e.m.removed:status(e)===k).length;
@@ -3884,6 +3880,131 @@ dialog.wiz{background:linear-gradient(180deg,#fbfcff,#f4f6ff)}
 .hchip button.hp{background:rgba(91,83,240,.09);color:#4b45d6}
 @media(min-width:700px){.xg{grid-template-columns:1fr 1fr}}
 </style>
+<style id="glass-deep">
+/* ═══════════ جلاس واضح: شفافية حقيقية + بلور + هالات ملوّنة ═══════════ */
+:root{
+  --gA:rgba(255,255,255,.42);
+  --gB:rgba(255,255,255,.18);
+  --gLine:rgba(255,255,255,.62);
+  --gHi:rgba(255,255,255,.85);
+  --gBf:blur(24px) saturate(185%);
+  --gSh:0 18px 38px -22px rgba(43,50,110,.32),0 2px 8px -5px rgba(43,50,110,.16);
+}
+html body{
+  background-color:#eef1fd;
+  background-image:
+    linear-gradient(0deg,rgba(255,255,255,.27),rgba(255,255,255,.27)),
+    radial-gradient(270px 310px at -8% 2%,rgba(126,92,255,.6) 0%,rgba(126,92,255,0) 70%),
+    radial-gradient(270px 310px at 108% 9%,rgba(62,180,255,.55) 0%,rgba(62,180,255,0) 70%),
+    radial-gradient(250px 290px at -6% 27%,rgba(255,140,190,.5) 0%,rgba(255,140,190,0) 70%),
+    radial-gradient(270px 310px at 106% 37%,rgba(48,220,180,.5) 0%,rgba(48,220,180,0) 70%),
+    radial-gradient(250px 290px at -8% 55%,rgba(255,196,84,.48) 0%,rgba(255,196,84,0) 70%),
+    radial-gradient(270px 310px at 107% 66%,rgba(130,112,255,.5) 0%,rgba(130,112,255,0) 70%),
+    radial-gradient(250px 290px at -6% 86%,rgba(64,190,255,.48) 0%,rgba(64,190,255,0) 70%),
+    radial-gradient(300px 320px at 50% 100%,rgba(150,120,255,.34) 0%,rgba(150,120,255,0) 72%),
+    linear-gradient(168deg,#f8f9ff 0%,#eef1fd 45%,#faf4ff 100%);
+  background-attachment:fixed;
+  background-repeat:no-repeat;
+}
+/* ── سطح الجلاس الموحّد ── */
+.card,.g-kpi,.g-st,.g-list,.sc,.xk,.rved,.cm,.pq,.pv,
+#pn-monitor .mn-item,#pn-monitor .mp-c,#pn-monitor .mn-kpi .k,#pn-monitor .mp-s,
+#pn-monitor .mn-set,#pn-monitor .mp-fold,.tw{
+  background-image:linear-gradient(158deg,var(--gA) 0%,var(--gB) 58%,rgba(255,255,255,.3) 100%)!important;
+  background-color:transparent!important;
+  border:1px solid var(--gLine)!important;
+  box-shadow:var(--gSh),inset 0 1px 0 var(--gHi),inset 0 -1px 0 rgba(255,255,255,.3)!important;
+  -webkit-backdrop-filter:var(--gBf)!important;
+  backdrop-filter:var(--gBf)!important;
+}
+/* ── تدرّجات الحالة تفضل باينة فوق الجلاس ── */
+#pn-monitor .mn-kpi .k.g{background-image:linear-gradient(180deg,rgba(18,195,154,.3),rgba(255,255,255,.14))!important}
+#pn-monitor .mn-kpi .k.a{background-image:linear-gradient(180deg,rgba(255,171,46,.34),rgba(255,255,255,.14))!important}
+#pn-monitor .mn-kpi .k.r{background-image:linear-gradient(180deg,rgba(255,95,109,.3),rgba(255,255,255,.14))!important}
+#pn-monitor .mp-s.live{background-image:linear-gradient(180deg,rgba(18,195,154,.34),rgba(255,255,255,.12))!important}
+#pn-monitor .mp-s.dec{background-image:linear-gradient(180deg,rgba(255,171,46,.36),rgba(255,255,255,.12))!important}
+#pn-monitor .mp-s.bad{background-image:linear-gradient(180deg,rgba(255,95,109,.3),rgba(255,255,255,.12))!important}
+.alert-box{background-image:linear-gradient(158deg,rgba(255,95,109,.2),rgba(255,255,255,.16))!important;
+  border:1px solid rgba(255,95,109,.42)!important;
+  box-shadow:var(--gSh),inset 0 1px 0 var(--gHi)!important;
+  -webkit-backdrop-filter:var(--gBf)!important;backdrop-filter:var(--gBf)!important}
+.tw{border-color:rgba(255,255,255,.55)!important}
+/* ── الدوك: جلاس كحلي غامق ── */
+#app>.dock{
+  background:linear-gradient(180deg,rgba(24,30,60,.72),rgba(14,19,40,.78))!important;
+  border:1px solid rgba(255,255,255,.3)!important;
+  box-shadow:0 26px 46px -22px rgba(9,13,34,.72),inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.1)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(190%)!important;
+  backdrop-filter:blur(26px) saturate(190%)!important;
+}
+#app>.dock .nv-i{color:#c3cbe6}
+#app>.dock .nv-i:hover{background:rgba(255,255,255,.12);color:#fff}
+#app>.dock .nv-i.on{background:#fff!important;color:#141a2e!important;
+  box-shadow:0 12px 22px -14px rgba(0,0,0,.55),inset 0 -1px 0 rgba(0,0,0,.05)!important}
+/* ── جوه الكروت: يفضل شفاف ── */
+.g-st-n div{background:rgba(255,255,255,.4)!important;border:1px solid rgba(255,255,255,.55)!important}
+.g-st-f button{background:rgba(91,83,240,.13);border-color:rgba(91,83,240,.2)}
+.sc-t>div{background:rgba(255,255,255,.34)!important;border:1px solid rgba(255,255,255,.5)!important}
+.gbox{background:rgba(18,195,154,.1)!important}
+.glast{background:rgba(255,255,255,.42)!important}
+.m{background:rgba(255,255,255,.62)!important;border:1px solid rgba(255,255,255,.6)!important}
+.m.ad{background:linear-gradient(135deg,rgba(106,92,255,.24),rgba(34,195,230,.18))!important}
+.m.sys{background:rgba(107,117,144,.14)!important}
+#pn-chat #ci{background:rgba(255,255,255,.6)!important}
+.rv-lh{background:linear-gradient(180deg,rgba(240,243,253,.62) 60%,rgba(240,243,253,0))!important;
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.rv-qw{background:rgba(255,255,255,.42)!important;border:1px solid rgba(255,255,255,.55)!important}
+.inp,textarea.inp,select.inp{background:rgba(255,255,255,.52)!important;border-color:rgba(255,255,255,.7)!important}
+.inp:focus{border-color:#6a5cff!important;background:rgba(255,255,255,.82)!important}
+.btn.k{background:rgba(255,255,255,.5)!important;border:1px solid rgba(255,255,255,.62)!important}
+.btn.g{background:rgba(255,255,255,.56)!important;border:1px solid rgba(255,255,255,.66)!important}
+.kc button,.lc2 button{background:rgba(255,255,255,.5)!important}
+/* ── محاذاة ── */
+.g-sec{margin:2px 0 9px}
+.g-kpi{justify-content:center}
+.g-kpi>div{min-width:0}
+/* ═══════════ لغة تصميم موحّدة على كل التابات ═══════════ */
+.card,.sc,.xk,#pn-monitor .mp-c{border-radius:22px!important;padding:14px!important}
+.g-st,.g-list,.g-kpi{border-radius:22px}
+.ph h1{font-size:22px}
+.ph{margin-bottom:16px}
+/* ── هيدر الامتحانات: بلوك واحد مرتب ── */
+.x-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.x-acts #nx{grid-column:1/-1;height:46px;font-size:14px}
+.x-acts .btn{height:42px;font-size:12.5px;padding:0 10px}
+.x-flt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.x-flt .btn{width:100%;height:34px;padding:0 6px;font-size:11.5px;justify-content:center;gap:4px}
+.x-flt .btn b{font-weight:800;opacity:.8}
+.xk>.xk-t{margin-bottom:6px}
+.xk>b{display:block;font-size:15.5px;line-height:1.4}
+.xk>small{display:block;font-size:11.5px;margin-top:2px}
+.xk-m{display:flex;flex-wrap:wrap;gap:3px 12px;margin:8px 0 0;font-size:11.5px;line-height:1.6}
+.xk-m>span,.xk-m>button{flex:none}
+.xk-a{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.5)}
+.xk-a .btn{width:100%;height:34px;padding:0 4px;font-size:11.5px;justify-content:center;gap:4px;white-space:nowrap}
+.xk-a .btn:only-child{grid-column:1/-1}
+/* ── المراقبة: كارت واحد متماسك ── */
+#pn-monitor .mnv{background-image:linear-gradient(158deg,var(--gA) 0%,var(--gB) 60%,rgba(255,255,255,.3) 100%)!important;
+  background-color:transparent!important;border:1px solid var(--gLine)!important;border-radius:24px!important;
+  padding:12px!important;box-shadow:var(--gSh),inset 0 1px 0 var(--gHi)!important;
+  -webkit-backdrop-filter:var(--gBf)!important;backdrop-filter:var(--gBf)!important}
+#pn-monitor .mnv .mn-kpi{gap:8px;margin-bottom:10px}
+#pn-monitor .mnv .mn-kpi .k{border-radius:16px!important;border:1px solid rgba(255,255,255,.55)!important;box-shadow:none!important}
+#pn-monitor .mnv1 .mn-item{background:transparent!important;box-shadow:none!important;padding:0!important;
+  border-radius:18px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#pn-monitor .mnv1 .mn-thumb{height:auto!important;aspect-ratio:16/10;max-height:44vh;border-radius:18px!important}
+#pn-monitor .mn-set{background:transparent!important;box-shadow:none!important;border:0!important;
+  border-top:1px solid rgba(38,46,110,.12)!important;border-radius:0!important;margin-top:10px!important}
+#pn-monitor .mn-set summary{padding:10px 2px;font-size:12.5px}
+
+/* ── زرار ملوّنة تفضل ملوّنة ── */
+.btn.m{background:linear-gradient(135deg,#22d3a8,#0fa886)!important;color:#fff!important;border:0!important}
+.btn.a{background:linear-gradient(135deg,#ffc861,#ffab2e)!important;color:#4a3000!important;border:0!important}
+.btn.k{background:rgba(255,255,255,.5)!important;color:#2a3350!important;border:1px solid rgba(255,255,255,.62)!important}
+.btn.g{background:rgba(255,255,255,.56)!important;color:#4b45d6!important;border:1px solid rgba(255,255,255,.66)!important}
+
+</style>
+
 
 </body></html>
 
