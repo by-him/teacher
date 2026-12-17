@@ -1854,16 +1854,40 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rq]');if(!
  ref('').update(up).then(()=>toast({approved:'تمت الموافقة',rejected:'اترفض الطلب',expelled:'اتطرد من الامتحان'}[st])).catch(()=>toast('حصل خطأ، جرّب تاني'))});
 
 /* ───── الطلاب ───── */
-function drawStudents(){const q=($('#sq')||{}).value||'';
- if(!$('#pn-students').dataset.b){$('#pn-students').dataset.b=1;$('#pn-students').innerHTML='<div class="ph"><div><h1>الطلاب</h1><p>الأكواد والبيانات والمتابعة</p></div></div><div class="card"><h3><i class="fas fa-user-plus"></i>إضافة طالب</h3><div class="row"><input class="inp grow" id="nn" placeholder="اسم الطالب بالكامل"><button class="btn m" id="na"><i class="fas fa-plus"></i> إضافة وتوليد كود</button></div></div><div class="card"><div class="row" style="margin-bottom:14px"><input class="inp grow" id="sq" placeholder="ابحث بالاسم أو الكود أو الموبايل..."><span class="pill b" id="scnt"></span></div><div class="scs" id="slist"></div></div>';
-  $('#na').onclick=addStudent;$('#nn').addEventListener('keydown',e=>{if(e.key==='Enter')addStudent()});$('#sq').addEventListener('input',drawStudents)}
+let openStudentUid=null;
+function drawStudents(){
+ const panel=$('#pn-students');
+ if(!panel.dataset.b){
+  panel.dataset.b=1;
+  panel.innerHTML='<div class="ph"><div><h1>الطلاب</h1><p>الأكواد والبيانات والمتابعة</p></div></div><div class="card"><h3><i class="fas fa-user-plus"></i>إضافة طالب</h3><div class="row"><input class="inp grow" id="nn" placeholder="اسم الطالب بالكامل"><button class="btn m" id="na"><i class="fas fa-plus"></i> إضافة وتوليد كود</button></div></div><div class="students-directory"><div class="student-search"><input class="inp" id="sq" aria-label="ابحث بالاسم أو الكود أو الموبايل" placeholder="ابحث بالاسم أو الكود أو الموبايل..."><span class="pill b" id="scnt"></span></div><div class="scs" id="slist"></div></div>';
+  $('#na').onclick=addStudent;$('#nn').addEventListener('keydown',e=>{if(e.key==='Enter')addStudent()});$('#sq').addEventListener('input',drawStudents);
+  panel.addEventListener('click',e=>{
+   const button=e.target.closest('[data-student-summary]');if(!button)return;
+   const u=button.dataset.studentSummary;openStudentUid=openStudentUid===u?null:u;
+   drawStudents();$$('#slist [data-student-summary]').find(b=>b.dataset.studentSummary===u)?.focus({preventScroll:true});
+  });
+ }
  const qq=($('#sq').value||'').trim().toLowerCase();
  const list=allUids().filter(u=>{const i=info(u);return!qq||[i.name,i.s.code,i.p.phone,u].some(x=>String(x||'').toLowerCase().includes(qq))}).sort((a,b)=>reqPending(b)-reqPending(a)||(pres(b).on?1:0)-(pres(a).on?1:0));
+ const slist=$('#slist');
+ if(openStudentUid!==null&&!list.includes(openStudentUid))openStudentUid=null;
  $('#scnt').textContent=list.length+' طالب';
- $('#slist').innerHTML=list.length?list.map(u=>{const i=info(u),L=pres(u),on=L.on,avg=i.hist.length?Math.round(i.hist.reduce((a,b)=>a+b.score,0)/i.hist.length):null,wa=waNum(i.p.phone);
-  return '<article class="sc'+(i.u.kicked?' kk':'')+'"><div class="sc-h">'+avatar(u,52)+'<div style="min-width:0"><b>'+esc(i.name)+'</b><small>'+(i.u.loginMode==='quick'?'<em style="font-style:normal;font-weight:700;color:#5b53f0">تسجيل سريع · </em>':'')+'<span class="dot '+(i.u.kicked?'off':on?'on':'')+'"></span>'+(i.u.kicked?esc(i.u.kicked.reason||'موقوف'):on?'متصل الآن':L.seen?'آخر ظهور '+ago(L.seen):i.p.phone?'غير متصل':'لسه ما دخلش')+'</small></div></div>'+liveChip(L)+
-  '<div class="sc-t"><div><small>الصف</small><b>'+esc(i.p.gradeLabel||'—')+'</b></div><div><small>الموبايل</small><b dir="ltr">'+esc(i.p.phone||'—')+'</b></div><div><small>الكود</small><b class="code">'+esc(i.s.code||'—')+'</b></div><div><small>الامتحانات</small><b>'+(i.hist.length?i.hist.length+' · '+avg+'%':'—')+'</b></div></div>'+
-  parentsHTML(i,u)+reqHTML(u)+'<div class="sc-b"><button class="btn sm g" data-rec="'+esc(u)+'"><i class="fas fa-clock-rotate-left"></i> السجل</button>'+(wa?'<a class="btn sm m" target="_blank" rel="noopener" href="https://wa.me/'+wa+'"><i class="fab fa-whatsapp"></i> واتساب</a>':'')+'<button class="btn sm g" data-ed="'+esc(u)+'"><i class="fas fa-pen"></i> تعديل</button>'+(i.s.code?'<button class="btn sm k" data-cp="'+esc(i.s.code)+'"><i class="fas fa-copy"></i> الكود</button>':'')+'<button class="btn sm g" data-dm="'+esc(u)+'"><i class="fas fa-paper-plane"></i> رسالة</button>'+(i.u.kicked?'<button class="btn sm a" data-uk="'+esc(u)+'">فك الإيقاف</button>':'<button class="btn sm r" data-kk="'+esc(u)+'"><i class="fas fa-ban"></i> إيقاف</button>')+'<button class="btn sm r" data-del="'+esc(u)+'"><i class="fas fa-trash"></i> حذف</button></div></article>'}).join(''):'<div class="empty"><i class="fas fa-users"></i>مفيش طلاب</div>'}
+ slist.innerHTML=list.length?list.map((u,ix)=>{
+  const i=info(u),open=u===openStudentUid,id='student-extra-'+ix;
+  const name='<b class="sc-person" dir="auto">'+esc(i.name)+'</b>',code=i.s.code?'<span class="code">'+esc(i.s.code)+'</span>':'',chevron='<i class="fas fa-chevron-down sc-chevron" aria-hidden="true"></i>';
+  const summary=avatar(u,42)+'<span class="sc-identity">'+name+code+'</span>'+chevron;
+  return '<article class="sc sc-fold '+(i.u.kicked?' kk':'')+'"><button type="button" class="sc-toggle sc-avatar" data-student-summary="'+esc(u)+'" aria-expanded="'+open+'" aria-controls="'+id+'">'+summary+'</button><div class="sc-extra" id="'+id+'"'+(open?'':' hidden')+'>'+(open?studentExtras(i,u):'')+'</div></article>';
+ }).join(''):'<div class="empty"><i class="fas fa-users"></i>مفيش طلاب</div>';
+}
+
+function studentExtras(i,u){
+ const L=pres(u),size=i.hist.length,avg=size?Math.round(i.hist.reduce((a,b)=>a+b.score,0)/size):null,best=size?i.hist.reduce((a,b)=>Math.max(a,b.score),-Infinity):null,wa=waNum(i.p.phone);
+ const status=(i.u.loginMode==='quick'?'<em>تسجيل سريع · </em>':'')+'<span class="dot '+(i.u.kicked?'off':L.on?'on':'')+'"></span>'+(i.u.kicked?esc(i.u.kicked.reason||'موقوف'):L.on?'متصل الآن':L.seen?'آخر ظهور '+ago(L.seen):i.p.phone?'غير متصل':'لسه ما دخلش');
+ return '<div class="sc-metrics"><div><b dir="ltr">'+size+'</b><small>امتحانات</small></div><div><b dir="ltr">'+(avg==null?'—':avg+'%')+'</b><small>المتوسط</small></div><div><b dir="ltr">'+(best==null?'—':best+'%')+'</b><small>أفضل درجة</small></div></div>'+
+  '<div class="sc-meta"><p class="sc-status">'+status+'</p>'+liveChip(L)+'<dl><div><dt>الصف</dt><dd>'+esc(i.p.gradeLabel||'—')+'</dd></div><div><dt>الموبايل</dt><dd><bdi dir="ltr">'+esc(i.p.phone||'—')+'</bdi>'+(wa?'<a class="sc-direct-wa" target="_blank" rel="noopener" href="https://wa.me/'+wa+'" aria-label="واتساب الطالب"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>':'')+'</dd></div></dl>'+reqHTML(u)+'</div>'+
+  '<section class="sc-results" aria-label="النتائج">'+parentsHTML(i,u)+'</section>'+
+  '<div class="sc-commands"><button type="button" class="btn g" data-rec="'+esc(u)+'"><i class="fas fa-clock-rotate-left"></i> السجل</button><button type="button" class="btn g" data-dm="'+esc(u)+'"><i class="fas fa-paper-plane"></i> رسالة</button><button type="button" class="btn g" data-ed="'+esc(u)+'"><i class="fas fa-pen"></i> تعديل</button>'+(i.s.code?'<button type="button" class="btn k" data-cp="'+esc(i.s.code)+'"><i class="fas fa-copy"></i> الكود</button>':'')+(i.u.kicked?'<button type="button" class="btn a" data-uk="'+esc(u)+'">فك الإيقاف</button>':'<button type="button" class="btn r" data-kk="'+esc(u)+'"><i class="fas fa-ban"></i> إيقاف</button>')+'<button type="button" class="btn r" data-del="'+esc(u)+'"><i class="fas fa-trash"></i> حذف</button></div>';
+}
 
 /* ══ كارت الطالب: نتيجة الطالب + الإرسال لولي الأمر ══════════════════
    بيقرا من users/<uid>/history (الموجود) وبيكتب users/<uid>/profile/fatherPhone (الموجود)
@@ -4025,6 +4049,63 @@ html body{
 .qrs{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin:10px 0!important}
 .qrs button{width:100%!important;min-width:0!important;max-width:none!important;padding:8px 10px!important;font-size:11.5px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;text-align:center!important;justify-content:center!important}
 .xk-a .btn,.xk-a a.btn{width:100%!important;min-width:0!important;max-width:none!important}
+</style>
+<style id="students-in-place">
+/* Students only: slim directory with in-place student details. */
+#pn-students .students-directory{margin-top:10px;min-width:0}
+#pn-students .student-search{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin-bottom:7px}
+#pn-students #sq{min-width:0;min-height:36px;height:36px;padding:4px 11px;border-radius:12px;font-size:16px}
+#pn-students #sq::placeholder{font-size:12px}
+#pn-students #scnt{white-space:nowrap;margin-inline-end:3px}
+#pn-students #slist{grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:10px;align-items:start}
+#pn-students .sc-fold{min-width:0;padding:0!important;gap:0;border-radius:17px!important}
+#pn-students .sc-fold:hover{transform:none}
+#pn-students .sc-toggle{display:grid;width:100%;min-width:0;padding:10px 11px;align-items:center;font:inherit;text-align:start;color:#1a2140;background:none;border:0;border-radius:16px;cursor:pointer}
+#pn-students .sc-toggle:focus-visible{outline:2px solid #5b53f0;outline-offset:-2px}
+#pn-students .sc-person{font-weight:800;overflow-wrap:anywhere;line-height:1.3}
+#pn-students .sc-toggle .code{justify-self:start;font-size:10.5px;line-height:1.5;white-space:nowrap}
+#pn-students .sc-chevron{font-size:11px;color:#5b53f0;justify-self:center;transition:transform .16s ease}
+#pn-students .sc-toggle[aria-expanded=true] .sc-chevron{transform:rotate(180deg)}
+#pn-students .sc-line{grid-template-columns:minmax(0,1fr) auto 18px;gap:8px;min-height:49px}
+#pn-students .sc-line .sc-person{font-size:14px;text-align:right}
+#pn-students .sc-center{justify-items:center;gap:3px;padding:8px 11px 7px}
+#pn-students .sc-center .sc-person{font-size:17px;text-align:center}
+#pn-students .sc-center-meta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:19px}
+#pn-students .sc-center .sc-chevron{font-size:10px}
+#pn-students .sc-avatar{grid-template-columns:auto minmax(0,1fr) 30px;gap:9px;padding:7px 10px;min-height:57px}
+#pn-students .sc-avatar>.av{--s:42px!important;grid-row:1}
+#pn-students .sc-avatar .sc-identity{display:grid;gap:3px;justify-items:start;min-width:0}
+#pn-students .sc-avatar .sc-person{font-size:14px;text-align:start}
+#pn-students .sc-avatar .sc-chevron{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:rgba(91,83,240,.09)}
+#pn-students .sc-extra:not([hidden]){display:grid;gap:5px;padding:7px 10px 8px;border-top:1px solid rgba(38,46,110,.09)}
+#pn-students .sc-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:5px 0;background:rgba(255,255,255,.34);border-radius:9px;text-align:center}
+#pn-students .sc-metrics>div{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:2px 5px;padding-inline:3px;line-height:1.3}
+#pn-students .sc-metrics>div+div{border-inline-start:1px solid rgba(38,46,110,.09)}
+#pn-students .sc-metrics b{font-size:12px;font-weight:800;color:#26304f}
+#pn-students .sc-metrics small,#pn-students .sc-status{font-size:10.5px;font-weight:700;color:var(--mu)}
+#pn-students .sc-status{margin:0 0 4px;line-height:1.35;overflow-wrap:anywhere}
+#pn-students .sc-status em{color:#5b53f0;font-style:normal}
+#pn-students .sc-meta dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#pn-students .sc-meta dl>div{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;padding:2px 5px;background:rgba(255,255,255,.34);border-radius:7px}
+#pn-students .sc-meta dt{font-size:10.5px;color:var(--mu);flex:none}
+#pn-students .sc-meta dd{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:3px;margin:0;font-size:11px;font-weight:800;overflow-wrap:anywhere}
+#pn-students .sc-direct-wa{color:#0a9a79;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:rgba(18,195,154,.16)}
+#pn-students .sc-fold .gbox{gap:3px;padding:5px 0 0!important;border-top:1px solid rgba(38,46,110,.09)!important}
+#pn-students .sc-fold .ghead,#pn-students .sc-fold .glast,#pn-students .sc-fold .grw{gap:6px;min-width:0}
+#pn-students .sc-fold .ghead .gi{width:25px;height:25px;border-radius:8px}
+#pn-students .sc-fold .ghead .btn{height:30px}
+#pn-students .sc-fold .glast{padding:2px 1px 0!important}
+#pn-students .sc-fold .gt b{font-size:12px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+#pn-students .sc-fold .gt small{font-size:10.5px;line-height:1.25}
+#pn-students .sc-fold .gsend{height:30px;gap:5px;font-size:12px;border-radius:9px}
+#pn-students .sc-fold .grw{padding:1px 1px;min-height:27px}
+#pn-students .sc-fold .grw .gt{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:5px}
+#pn-students .sc-fold .grw .gt small{white-space:nowrap}
+#pn-students .sc-fold .gmini{width:28px;height:25px;border-radius:8px}
+#pn-students .sc-commands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#pn-students .sc-commands .btn{height:31px;min-width:0;gap:4px;padding:0 3px;font-size:11.5px;border-radius:9px}
+@media(max-width:350px){#pn-students .sc-meta dl>div{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){#pn-students .sc-chevron{transition:none}}
 </style>
 </body></html>
 
