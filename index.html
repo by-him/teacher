@@ -1861,6 +1861,8 @@ function drawStudents(){
   panel.dataset.b=1;
   panel.innerHTML='<div class="ph"><div><h1>الطلاب</h1><p>الأكواد والبيانات والمتابعة</p></div></div><div class="card"><h3><i class="fas fa-user-plus"></i>إضافة طالب</h3><div class="row"><input class="inp grow" id="nn" placeholder="اسم الطالب بالكامل"><button class="btn m" id="na"><i class="fas fa-plus"></i> إضافة وتوليد كود</button></div></div><div class="students-directory"><div class="student-search"><input class="inp" id="sq" aria-label="ابحث بالاسم أو الكود أو الموبايل" placeholder="ابحث بالاسم أو الكود أو الموبايل..."><span class="pill b" id="scnt"></span></div><div class="scs" id="slist"></div></div>';
   $('#na').onclick=addStudent;$('#nn').addEventListener('keydown',e=>{if(e.key==='Enter')addStudent()});$('#sq').addEventListener('input',drawStudents);
+  document.addEventListener('click',e=>{const menu=$('#slist .sc-more[open]');if(menu&&(!menu.contains(e.target)||e.target.closest('.sc-menu button')))menu.open=false});
+  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){const menu=$('#slist .sc-more[open]');if(menu){menu.open=false;$('summary',menu).focus();e.stopPropagation()}}});
   panel.addEventListener('click',e=>{
    const button=e.target.closest('[data-student-summary]');if(!button)return;
    const u=button.dataset.studentSummary;openStudentUid=openStudentUid===u?null:u;
@@ -1869,7 +1871,10 @@ function drawStudents(){
  }
  const qq=($('#sq').value||'').trim().toLowerCase();
  const list=allUids().filter(u=>{const i=info(u);return!qq||[i.name,i.s.code,i.p.phone,u].some(x=>String(x||'').toLowerCase().includes(qq))}).sort((a,b)=>reqPending(b)-reqPending(a)||(pres(b).on?1:0)-(pres(a).on?1:0));
- const slist=$('#slist');
+ const slist=$('#slist'),previous=$('.sc-toggle[aria-expanded=true]',slist)?.dataset.studentSummary;
+ const showResults=previous===openStudentUid&&!!$('.sc-all-results[open]',slist);
+ const showMenu=previous===openStudentUid&&!!$('.sc-more[open]',slist);
+ const input=$('.sc-guardian-edit input:focus',slist),inputValue=input?.value,inputId=input?.id;
  if(openStudentUid!==null&&!list.includes(openStudentUid))openStudentUid=null;
  $('#scnt').textContent=list.length+' طالب';
  slist.innerHTML=list.length?list.map((u,ix)=>{
@@ -1878,15 +1883,19 @@ function drawStudents(){
   const summary=avatar(u,42)+'<span class="sc-identity">'+name+code+'</span>'+chevron;
   return '<article class="sc sc-fold '+(i.u.kicked?' kk':'')+'"><button type="button" class="sc-toggle sc-avatar" data-student-summary="'+esc(u)+'" aria-expanded="'+open+'" aria-controls="'+id+'">'+summary+'</button><div class="sc-extra" id="'+id+'"'+(open?'':' hidden')+'>'+(open?studentExtras(i,u):'')+'</div></article>';
  }).join(''):'<div class="empty"><i class="fas fa-users"></i>مفيش طلاب</div>';
+ if(showResults&&$('.sc-all-results',slist))$('.sc-all-results',slist).open=true;
+ if(showMenu&&$('.sc-more',slist))$('.sc-more',slist).open=true;
+ if(inputId&&previous===openStudentUid){const next=document.getElementById(inputId);if(next){next.value=inputValue;next.focus({preventScroll:true})}}
 }
 
 function studentExtras(i,u){
  const L=pres(u),size=i.hist.length,avg=size?Math.round(i.hist.reduce((a,b)=>a+b.score,0)/size):null,best=size?i.hist.reduce((a,b)=>Math.max(a,b.score),-Infinity):null,wa=waNum(i.p.phone);
- const status=(i.u.loginMode==='quick'?'<em>تسجيل سريع · </em>':'')+'<span class="dot '+(i.u.kicked?'off':L.on?'on':'')+'"></span>'+(i.u.kicked?esc(i.u.kicked.reason||'موقوف'):L.on?'متصل الآن':L.seen?'آخر ظهور '+ago(L.seen):i.p.phone?'غير متصل':'لسه ما دخلش');
- return '<div class="sc-metrics"><div><b dir="ltr">'+size+'</b><small>امتحانات</small></div><div><b dir="ltr">'+(avg==null?'—':avg+'%')+'</b><small>المتوسط</small></div><div><b dir="ltr">'+(best==null?'—':best+'%')+'</b><small>أفضل درجة</small></div></div>'+
-  '<div class="sc-meta"><p class="sc-status">'+status+'</p>'+liveChip(L)+'<dl><div><dt>الصف</dt><dd>'+esc(i.p.gradeLabel||'—')+'</dd></div><div><dt>الموبايل</dt><dd><bdi dir="ltr">'+esc(i.p.phone||'—')+'</bdi>'+(wa?'<a class="sc-direct-wa" target="_blank" rel="noopener" href="https://wa.me/'+wa+'" aria-label="واتساب الطالب"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>':'')+'</dd></div></dl>'+reqHTML(u)+'</div>'+
+ const phone='<bdi dir="ltr">'+esc(i.p.phone||'—')+'</bdi>';
+ return '<dl class="sc-data-chips"><div><dt>الصف</dt><dd>'+esc(i.p.gradeLabel||'—')+'</dd></div><div><dt>الموبايل</dt><dd>'+(wa?'<a href="https://wa.me/'+wa+'" target="_blank" rel="noopener" title="واتساب الطالب">'+phone+'</a>':phone)+'</dd></div><div><dt>الكود</dt><dd><bdi dir="ltr">'+esc(i.s.code||'—')+'</bdi></dd></div></dl>'+
+  '<div class="sc-metrics"><div><b dir="ltr">'+size+'</b><small>امتحانات</small></div><div><b dir="ltr">'+(avg==null?'—':avg+'%')+'</b><small>المتوسط</small></div><div><b dir="ltr">'+(best==null?'—':best+'%')+'</b><small>أفضل درجة</small></div></div>'+liveChip(L)+reqHTML(u)+
   '<section class="sc-results" aria-label="النتائج">'+parentsHTML(i,u)+'</section>'+
-  '<div class="sc-commands"><button type="button" class="btn g" data-rec="'+esc(u)+'"><i class="fas fa-clock-rotate-left"></i> السجل</button><button type="button" class="btn g" data-dm="'+esc(u)+'"><i class="fas fa-paper-plane"></i> رسالة</button><button type="button" class="btn g" data-ed="'+esc(u)+'"><i class="fas fa-pen"></i> تعديل</button>'+(i.s.code?'<button type="button" class="btn k" data-cp="'+esc(i.s.code)+'"><i class="fas fa-copy"></i> الكود</button>':'')+(i.u.kicked?'<button type="button" class="btn a" data-uk="'+esc(u)+'">فك الإيقاف</button>':'<button type="button" class="btn r" data-kk="'+esc(u)+'"><i class="fas fa-ban"></i> إيقاف</button>')+'<button type="button" class="btn r" data-del="'+esc(u)+'"><i class="fas fa-trash"></i> حذف</button></div>';
+  '<div class="sc-commands sc-commands-merged"><button type="button" class="btn g" data-rec="'+esc(u)+'"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> السجل</button><button type="button" class="btn g" data-dm="'+esc(u)+'"><i class="fas fa-paper-plane" aria-hidden="true"></i> رسالة</button><button type="button" class="btn g" data-ed="'+esc(u)+'"><i class="fas fa-pen" aria-hidden="true"></i> تعديل</button>'+
+  '<details class="sc-more"><summary class="btn k" aria-label="إجراءات إضافية" title="إجراءات إضافية">⋯</summary><div class="sc-menu">'+(i.s.code?'<button type="button" class="btn k" data-cp="'+esc(i.s.code)+'"><i class="fas fa-copy" aria-hidden="true"></i> الكود</button>':'')+(i.u.kicked?'<button type="button" class="btn a" data-uk="'+esc(u)+'">فك الإيقاف</button>':'<button type="button" class="btn r" data-kk="'+esc(u)+'"><i class="fas fa-ban" aria-hidden="true"></i> إيقاف</button>')+'<button type="button" class="btn r" data-del="'+esc(u)+'"><i class="fas fa-trash" aria-hidden="true"></i> حذف</button></div></details></div>';
 }
 
 /* ══ كارت الطالب: نتيجة الطالب + الإرسال لولي الأمر ══════════════════
@@ -1918,32 +1927,15 @@ function gTime(x){return +(x.at||x.time||x.date)||0}
 function gAgo(t){return ago(t).replace('من 1 ','من ')}
 function gDigits(p){return String(p||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'').replace(/^00/,'')}
 function parentsHTML(i,uid){
-  const f=String(i.p.fatherPhone||''),m=String(i.p.motherPhone||''),raw=waNum(f)?f:(waNum(m)?m:''),num=waNum(raw);
-  const hist=i.hist.slice().sort((a,b)=>gTime(a)-gTime(b)),last=hist[hist.length-1],edit=GEDIT===uid;
-  const msg=x=>'السلام عليكم، نتيجة '+i.name+' في امتحان «'+gTitle(x)+'»: '+x.score+'%';
-  const link=x=>'https://wa.me/'+num+'?text='+encodeURIComponent(msg(x));
-  if(!num||edit){
-    return '<div class="gbox"><div class="ghead"><span class="gi"><i class="fab fa-whatsapp"></i></span>'+
-      '<span class="gt"><b>نتيجة الطالب</b><small>'+(num?'غيّر رقم ولي الأمر':'ضيف رقم ولي الأمر عشان تبعتهوله')+'</small></span></div>'+
-      '<div class="gadd"><input class="inp grow" id="gp_'+esc(uid)+'" type="tel" dir="ltr" inputmode="numeric" placeholder="01X XXXX XXXX" value="'+esc(raw)+'">'+
-      '<button type="button" class="btn sm m" data-gsave="'+esc(uid)+'">حفظ</button>'+
-      (num?'<button type="button" class="btn sm k" data-gcancel="'+esc(uid)+'">إلغاء</button>':'')+'</div></div>'
-  }
-  let h='<div class="gbox"><div class="ghead"><span class="gi"><i class="fab fa-whatsapp"></i></span>'+
-    '<span class="gt"><b>نتيجة الطالب</b><small>لولي الأمر: <bdi dir="ltr">'+esc(raw)+'</bdi></small></span>'+
-    '<button type="button" class="btn sm k" data-gedit="'+esc(uid)+'">تغيير</button></div>';
-  if(!last)return h+'<div class="gempty">لسه مفيش نتيجة تتبعت.</div></div>';
-  h+='<div class="glast"><span class="gt"><b>'+esc(gTitle(last))+'</b><small>آخر نتيجة · '+gAgo(gTime(last))+'</small></span>'+
-    '<span class="pill '+(last.score>=70?'g':last.score>=50?'a':'r')+'">'+last.score+'%</span></div>'+
-    '<a class="gsend" target="_blank" rel="noopener" href="'+link(last)+'"><i class="fab fa-whatsapp"></i> ابعت النتيجة على واتساب</a>';
-  const more=hist.slice(0,-1).reverse();
-  if(more.length){
-    h+='<div class="grows">'+more.slice(0,5).map(x=>'<div class="grw"><span class="gt"><b>'+esc(gTitle(x))+'</b><small>'+gAgo(gTime(x))+'</small></span>'+
-      '<span class="pill '+(x.score>=70?'g':x.score>=50?'a':'r')+'">'+x.score+'%</span>'+
-      '<a class="gmini" target="_blank" rel="noopener" href="'+link(x)+'" title="ابعت النتيجة على واتساب" aria-label="ابعت النتيجة على واتساب"><i class="fab fa-whatsapp"></i></a></div>').join('')+'</div>';
-    if(more.length>5)h+='<button type="button" class="gmore" data-rec="'+esc(uid)+'">و'+more.length+' نتيجة تانية في السجل ←</button>'
-  }
-  return h+'</div>'
+ const f=String(i.p.fatherPhone||''),m=String(i.p.motherPhone||''),raw=waNum(f)?f:(waNum(m)?m:''),num=waNum(raw),edit=GEDIT===uid;
+ const hist=i.hist.slice().sort((a,b)=>gTime(a)-gTime(b)).reverse(),last=hist[0];
+ const grade=x=>'<span class="pill '+(x.score>=70?'g':x.score>=50?'a':'r')+'">'+x.score+'%</span>';
+ const send=x=>num?'<a class="gmini" target="_blank" rel="noopener" href="https://wa.me/'+num+'?text='+encodeURIComponent('السلام عليكم، نتيجة '+i.name+' في امتحان «'+gTitle(x)+'»: '+x.score+'%')+'" title="ابعت النتيجة على واتساب" aria-label="ابعت النتيجة على واتساب"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>':'';
+ const head='<span class="sc-latest"><span class="gt">'+(last?'<small>آخر نتيجة</small><b>'+esc(gTitle(last))+'</b>':'<small>النتائج</small><b>لسه مفيش نتائج</b>')+'</span>'+(last?grade(last):'')+'</span>';
+ const guardian=num&&!edit?'<div class="sc-guardian"><span>ولي الأمر: <bdi dir="ltr">'+esc(raw)+'</bdi></span><button type="button" class="btn sm k" data-gedit="'+esc(uid)+'">تغيير</button></div>':
+  '<div class="sc-guardian-edit"><label for="gp_'+esc(uid)+'">رقم ولي الأمر</label><div class="gadd"><input class="inp grow" id="gp_'+esc(uid)+'" type="tel" dir="ltr" inputmode="numeric" placeholder="01X XXXX XXXX" value="'+esc(raw)+'"><button type="button" class="btn sm m" data-gsave="'+esc(uid)+'">حفظ</button>'+(num?'<button type="button" class="btn sm k" data-gcancel="'+esc(uid)+'">إلغاء</button>':'')+'</div></div>';
+ const rows=hist.slice(1).map(x=>'<div class="grw"><span class="gt"><b>'+esc(gTitle(x))+'</b><small>'+gAgo(gTime(x))+'</small></span>'+grade(x)+send(x)+'</div>').join('');
+ return '<div class="sc-result-frame">'+(last?send(last):'')+'<details class="sc-all-results"'+(edit?' open':'')+'><summary class="sc-results-bar">'+head+'<span class="sc-results-cta">كل النتائج <i class="fas fa-chevron-down" aria-hidden="true"></i></span></summary><div class="sc-result-history">'+(rows?'<div class="grows">'+rows+'</div>':'')+guardian+'</div></details></div>';
 }
 
 function waNum(p){let d=String(p||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'').replace(/^00/,'');if(/^01\d{9}$/.test(d))return'2'+d;if(/^1\d{9}$/.test(d))return'20'+d;return/^201\d{9}$/.test(d)?d:''}
@@ -4106,6 +4098,40 @@ html body{
 #pn-students .sc-commands .btn{height:31px;min-width:0;gap:4px;padding:0 3px;font-size:11.5px;border-radius:9px}
 @media(max-width:350px){#pn-students .sc-meta dl>div{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){#pn-students .sc-chevron{transition:none}}
+</style>
+<style id="students-expanded-merged">
+/* Merged, expanded avatar card. The collapsed design is unchanged. */
+#pn-students .sc-fold:has(.sc-more[open]){z-index:4}
+#pn-students .sc-avatar+.sc-extra:not([hidden]){gap:6px;padding:8px 10px 10px}
+#pn-students .sc-data-chips{display:flex;align-items:stretch;gap:4px;flex-wrap:wrap;margin:0}
+#pn-students .sc-data-chips>div{flex:1 0 auto;max-width:100%;display:flex;align-items:baseline;justify-content:center;gap:4px;padding:3px 5px;border:1px solid rgba(255,255,255,.58);border-radius:8px;background:rgba(255,255,255,.42);line-height:1.35}
+#pn-students .sc-data-chips dt{color:var(--mu);font-size:10px;font-weight:700;flex:none}
+#pn-students .sc-data-chips dd{min-width:0;margin:0;color:#26304f;font-size:10.5px;font-weight:800;overflow-wrap:anywhere}
+#pn-students .sc-data-chips a{color:inherit;text-decoration:none}
+#pn-students .sc-avatar+.sc-extra .sc-metrics{padding:5px 0}
+#pn-students .sc-result-frame{position:relative}
+#pn-students .sc-result-frame>.gmini{position:absolute;inset-inline-end:91px;top:7px;z-index:1}
+#pn-students .sc-all-results{background:rgba(18,195,154,.075);border:1px solid rgba(18,195,154,.19);border-radius:10px}
+#pn-students .sc-results-bar,#pn-students .sc-more>summary{list-style:none;cursor:pointer}
+#pn-students .sc-results-bar::-webkit-details-marker,#pn-students .sc-more>summary::-webkit-details-marker{display:none}
+#pn-students .sc-results-bar{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:6px;align-items:center;min-height:39px;padding:3px 5px 3px 7px}
+#pn-students .sc-latest{display:flex;align-items:center;min-width:0;gap:5px}
+#pn-students .sc-result-frame:has(>.gmini) .sc-latest{padding-inline-end:32px}
+#pn-students .sc-latest .gt b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pn-students .sc-latest .gt small{font-size:9.5px;color:var(--mu)}
+#pn-students .sc-results-cta{display:flex;align-items:center;justify-content:center;gap:4px;min-height:27px;border-radius:7px;background:rgba(255,255,255,.48);color:#0a7964;font-weight:800;font-size:10.5px;white-space:nowrap}
+#pn-students .sc-all-results[open] .sc-results-cta i{transform:rotate(180deg)}
+#pn-students .sc-result-history{padding:0 6px 5px}
+#pn-students .sc-guardian{display:flex;justify-content:space-between;align-items:center;gap:6px;padding-top:4px;border-top:1px solid rgba(18,195,154,.18);font-size:10.5px;color:var(--mu)}
+#pn-students .sc-guardian .btn,#pn-students .sc-guardian-edit .btn{height:28px}
+#pn-students .sc-guardian-edit label{display:block;color:var(--mu);font-size:11px;margin:4px 0}
+#pn-students .sc-guardian-edit input{min-width:0;min-height:36px}
+#pn-students .sc-fold .sc-commands-merged{grid-template-columns:repeat(3,minmax(0,1fr)) 36px}
+#pn-students .sc-more{position:relative;min-width:0}
+#pn-students .sc-more>summary{width:100%;height:31px;padding:0;font-size:20px;line-height:1}
+#pn-students .sc-menu{position:absolute;z-index:6;inset-inline-end:0;top:calc(100% + 5px);width:122px;display:grid;gap:4px;padding:5px;border-radius:11px;border:1px solid rgba(255,255,255,.85);background:rgba(244,246,255,.96);backdrop-filter:var(--gBf);box-shadow:0 6px 20px rgba(38,46,110,.20)}
+#pn-students .sc-menu .btn{justify-content:flex-start;padding-inline:8px}
+#pn-students .sc-more:not([open])>.sc-menu{display:none}
 </style>
 </body></html>
 
