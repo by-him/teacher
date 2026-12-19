@@ -1178,6 +1178,38 @@ img{max-width:100%}
 .st-flt:empty{display:none}
 .st-flt button{border:1px solid var(--ln2);background:var(--s2);color:var(--mu);font:inherit;font-size:13px;padding:7px 14px;border-radius:999px;cursor:pointer}
 .st-flt button.on{background:var(--sky);border-color:var(--sky);color:#04121f;font-weight:700}
+/* ═══ 20) تخفيف الزحمة: مسافات أوسع + التفاصيل الجانبية جوّه «⋯» ═══ */
+.hm{gap:18px}
+.hm-g{gap:18px}
+.hm-col{gap:18px}
+.hm-sec{padding:18px 16px;gap:12px}
+.hm-sec>header{align-items:flex-start}
+.hm-tabs-sub{margin-top:2px}
+.hm-go{justify-self:start;height:34px;font-size:12px;margin-top:2px}
+.rqw{padding:16px;gap:12px;margin-bottom:18px}
+.st-tools{grid-template-columns:1fr auto;gap:8px;margin-bottom:18px}
+.st-add{grid-column:1/-1}
+.st-add[hidden]{display:none}
+#nadd{flex:none;width:46px;height:46px;padding:0;border-radius:99px}
+.x-acts{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:14px}
+.x-acts #nx{grid-column:auto;height:46px;font-size:14px}
+.x-more{position:relative}
+.x-more>summary,.xk-more>summary{display:grid;place-items:center;list-style:none;cursor:pointer;font-size:22px;line-height:1;background:var(--s3);color:var(--tx);border:1px solid var(--ln2);border-radius:var(--r-m);width:46px;height:46px}
+.x-more>summary::-webkit-details-marker,.xk-more>summary::-webkit-details-marker{display:none}
+.x-more>summary:focus-visible,.xk-more>summary:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.x-menu{position:absolute;inset-inline-end:0;top:calc(100% + 8px);z-index:30;display:grid;gap:5px;padding:6px;border-radius:var(--r-m);background:var(--s3);border:1px solid var(--ln2);box-shadow:0 20px 40px -10px #000;min-width:190px}
+.x-menu .btn{justify-content:flex-start;height:38px;padding:0 10px;font-size:12px}
+.x-more:not([open])>.x-menu{display:none}
+.x-flt{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin-bottom:16px;padding-bottom:2px;scrollbar-width:none}
+.x-flt::-webkit-scrollbar{display:none}
+.x-flt .btn{width:auto;flex:0 0 auto;height:36px;padding:0 12px;font-size:12px}
+.xg{gap:14px}
+.xk-more{position:relative;flex:0 0 44px;display:flex}
+.xk-more>summary{width:100%;height:100%;min-height:38px;font-size:20px}
+.xk-a{flex-wrap:nowrap;align-items:stretch}
+.xk-a>.btn{flex:1 1 0;min-width:0}
+.xk-more>.sc-menu{bottom:calc(100% + 6px)}
+.xk-more:not([open])>.sc-menu{display:none}
 </style>
 </head><body>
 <div id="login" class="authwait"><div class="lg-card"><div class="lg-card-in"><div class="mk">B</div><h1>لوحة المعلم</h1><p>BY HIM · دخول بحساب المعلم</p><div id="fwrap"><input id="em" class="em" type="email" autocomplete="username" inputmode="email" placeholder="الإيميل" dir="ltr" aria-label="الإيميل"><input id="pw" type="password" autocomplete="current-password" placeholder="••••" aria-label="الباسورد"><div class="err" id="lerr" role="alert"></div><button class="go" id="lgo" type="button">دخول</button><button class="lk" id="lfg" type="button">نسيت الباسورد؟</button></div><div id="grej" class="rj hide"><b>الحساب ده مش حساب المعلم</b><div class="rjl">الإيميل: <span id="remail" dir="ltr"></span></div><div class="rjl">UID: <span id="ruid" dir="ltr"></span></div><p>الحساب ده فتح جلسة على المتصفح ده، بس اللوحة مفتوحة لحساب المعلم بس. اقفل الجلسة وجرب الحساب الصح، ولو ده حسابك فعلاً ابعت السطرين اللي فوق.</p><button class="go" id="gout" type="button">خروج وجرّب حساب تاني</button></div><div class="way" id="lway"></div></div><div class="cr">© 2026 OM%R · جميع حقوق الطبع والنشر محفوظة</div></div></div>
@@ -1551,12 +1583,12 @@ function repButtons(){
     const src=card.querySelector('[data-xe]');
     const id=src&&src.getAttribute('data-xe');
     if(!id)return;
-    const act=card.querySelector('.xk-a');
+    const act=card.querySelector('.xk-more .sc-menu')||card.querySelector('.xk-a');
     if(!act)return;
     const b=document.createElement('button');
     b.className='btn sm k';b.setAttribute('data-xrep',id);
     b.innerHTML='<i class="fas fa-chart-simple"></i> تقرير';
-    act.insertBefore(b,act.firstChild)
+    act.appendChild(b)
   })
 }
 (function(){
@@ -1655,7 +1687,7 @@ function csvSave(){
 /* ───── الرئيسية ───── */
 /* ───── الرئيسية: نظرة عامة + كروت الطلاب ───── */
 function homeSc(v){return v>=85?'hi':v>=60?'md':'lo'}
-var HX={tab:'all',f:'all'};
+var HX={tab:'all',f:'all',st:'top',an:'pulse'};
 function drawHome(){
   var uids=allUids(),kicked=function(u){return !!((D.users[u]||{}).kicked)},nm=function(u){return esc(info(u).name)};
   var P={},nOn=0;uids.forEach(function(u){var p=pres(u);if(p.on&&!kicked(u)){P[u]=p;nOn++}});
@@ -1675,7 +1707,7 @@ function drawHome(){
   var sh=function(t,s,r){return '<header><div><h2>'+t+'</h2>'+(s?'<small>'+s+'</small>':'')+'</div>'+(r||'')+'</header>'};
   var go2=function(nav,l){return '<button type="button" class="btn k sm" data-nav="'+nav+'">'+l+'</button>'};
   var hr=new Date().getHours(),greet=hr<5?'سهران لحد دلوقتي':hr<12?'صباح الخير':hr<18?'نهارك سعيد':'مساء الخير';
-  var top='<header class="hm-top"><div><small>'+esc(new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}))+'</small><h1>'+greet+' يا أستاذ</h1><span class="hm-on'+(nOn?'':' off')+'"><i></i>'+(nOn?nOn+' طالب أونلاين دلوقتي':'مفيش حد أونلاين')+'</span></div>'+
+  var top='<header class="hm-top"><div><small>'+esc(new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}))+'</small><h1>By Him Teacher</h1><span class="hm-on'+(nOn?'':' off')+'"><i></i>'+(nOn?nOn+' طالب أونلاين دلوقتي':'مفيش حد أونلاين')+'</span></div>'+
     '<div class="hm-q"><button type="button" class="btn" data-hx-new><i class="fas fa-plus"></i> امتحان جديد</button><button type="button" class="btn k" data-nav="monitor"><i class="fas fa-video"></i> المراقبة</button></div></header>';
   /* 1) شغال دلوقتي */
   var nowC=liveEx.slice(0,3).map(function(e){
@@ -1702,29 +1734,30 @@ function drawHome(){
   var days=[];for(var i=6;i>=0;i--){var z=new Date();z.setHours(0,0,0,0);z.setDate(z.getDate()-i);days.push({t:+z,n:0})}
   allH.forEach(function(x){var t=gTime(x.h);days.forEach(function(d){if(t>=d.t&&t<d.t+864e5)d.n++})});
   var mx=Math.max(1,Math.max.apply(null,days.map(function(d){return d.n})));
-  var pulse='<section class="hm-sec">'+sh('نبض الأسبوع',allH.length+' نتيجة')+
-    '<div class="hm-bars">'+days.map(function(d){return '<span><em>'+d.n+'</em><i style="height:'+Math.max(4,Math.round(d.n/mx*100))+'%"></i><small>'+new Date(d.t).toLocaleDateString('ar-EG',{weekday:'short'})+'</small></span>'}).join('')+'</div>'+
-    '<div class="hm-kp"><span><b><span data-count="'+uids.length+'">'+uids.length+'</span></b>طالب</span><span><b>'+(allH.length?'<span data-count="'+avg+'">'+avg+'</span>%':'—')+'</b>المتوسط</span><span><b><span data-count="'+evs.length+'">'+evs.length+'</span></b>مخالفة</span></div>'+'</section>';
+  var pulseBody=    '<div class="hm-bars">'+days.map(function(d){return '<span><em>'+d.n+'</em><i style="height:'+Math.max(4,Math.round(d.n/mx*100))+'%"></i><small>'+new Date(d.t).toLocaleDateString('ar-EG',{weekday:'short'})+'</small></span>'}).join('')+'</div>'+
+    '<div class="hm-kp"><span><b><span data-count="'+uids.length+'">'+uids.length+'</span></b>طالب</span><span><b>'+(allH.length?'<span data-count="'+avg+'">'+avg+'</span>%':'—')+'</b>المتوسط</span><span><b><span data-count="'+evs.length+'">'+evs.length+'</span></b>مخالفة</span></div>';
   /* 4) آخر نشاط */
   var all=[];allH.forEach(function(x){all.push({k:'res',t:gTime(x.h),u:x.u,h:x.h})});evs.slice(0,30).forEach(function(e){all.push({k:'ev',t:+e.time||0,e:e})});
   var feed=all.filter(function(x){return HX.tab==='all'||x.k===HX.tab}).sort(function(a,b){return b.t-a.t}).slice(0,5).map(function(x){
     if(x.k==='res'){var sc=Math.round(+x.h.score||0);return '<div class="hm-it">'+avatar(x.u,36)+'<span><b>'+nm(x.u)+'</b><small>خلّص «'+esc(gTitle(x.h))+'» · '+esc(gAgo(x.t))+'</small></span><em class="hm-sc '+homeSc(sc)+'">'+sc+'%</em></div>'}
     var e=x.e;return '<div class="hm-it"><span class="hm-ic"><i class="fas fa-'+(e.blocked?'ban':'right-from-bracket')+'"></i></span><span><b>'+esc((D.students[e.uid]||{}).name||e.name||e.uid)+'</b><small>'+(e.blocked?'اتطرد من «':'خرج من «')+esc(e.title||e.exId||'')+'» · '+esc(ago(e.time))+'</small></span><em class="hm-sc lo">'+(e.blocked?'طرد':'تحذير')+'</em></div>'}).join('');
-  var feedH='<section class="hm-sec">'+sh('آخر نشاط','','<div class="hm-tabs">'+[['all','الكل'],['res','نتايج'],['ev','مخالفات']].map(function(t){return '<button type="button" data-hx-tab="'+t[0]+'" class="'+(HX.tab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>')+(feed||'<div class="hm-empty"><span>لسه مفيش نشاط</span></div>')+'</section>';
+  var feedBody='<div class="hm-tabs">'+[['all','الكل'],['res','نتايج'],['ev','مخالفات']].map(function(t){return '<button type="button" data-hx-tab="'+t[0]+'" class="'+(HX.tab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>'+(feed||'<div class="hm-empty"><span>لسه مفيش نشاط</span></div>');
   /* 5) متابعة + أوائل */
   var ro=uids.map(function(u){var i=info(u),n=i.hist.length;return{u:u,n:n,k:kicked(u),name:i.name,av:n?Math.round(i.hist.reduce(function(a,h){return a+(+h.score||0)},0)/n):null}});
   var row=function(r,badge){return '<div class="hm-it">'+avatar(r.u,36)+'<span><b>'+esc(r.name)+(r.k?' · موقوف':'')+'</b><small>'+(r.n?r.n+' امتحان':'لسه ما امتحنش')+'</small></span><em class="hm-sc '+(r.av==null?'':homeSc(r.av))+'">'+(r.av==null?'—':r.av+'%')+'</em><button type="button" class="hm-dm" data-dm="'+esc(r.u)+'" aria-label="رسالة"><i class="fas fa-paper-plane"></i></button></div>'};
   var watch=ro.filter(function(r){return r.k||(r.av!=null&&r.av<60)}).sort(function(a,b){return (a.av==null?101:a.av)-(b.av==null?101:b.av)}).slice(0,5);
   var board=ro.filter(function(r){return r.n}).sort(function(a,b){return (b.av-a.av)||(b.n-a.n)}).slice(0,5);
-  var folH='<section class="hm-sec">'+sh('محتاجين متابعة','أقل من 60% أو موقوفين',go2('students','كل الطلاب'))+(watch.length?watch.map(row).join(''):'<div class="hm-empty ok"><i class="fas fa-circle-check"></i><span>مفيش طالب محتاج متابعة</span></div>')+'</section>';
-  var lbH='<section class="hm-sec">'+sh('أوائل الطلبة','أعلى متوسط درجات')+(board.length?board.map(function(r,i){return '<div class="hm-it"><span class="hm-rk r'+(i+1)+'">'+(i+1)+'</span>'+avatar(r.u,36)+'<span><b>'+esc(r.name)+'</b><small>'+r.n+' امتحان</small></span><em class="hm-sc '+homeSc(r.av)+'">'+r.av+'%</em></div>'}).join(''):'<div class="hm-empty"><span>لسه مفيش نتايج</span></div>')+'</section>';
-  $('#pn-home').innerHTML='<div class="hm">'+top+'<div class="hm-g"><div class="hm-col">'+lbH+attH+nowH+'</div><div class="hm-col">'+folH+pulse+feedH+'</div></div></div>';
+  var segTabs=function(key,cur,items){return '<div class="hm-tabs">'+items.map(function(t){return '<button type="button" data-hx-'+key+'="'+t[0]+'" class="'+(cur===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>'};
+  var stuBody=HX.st==='watch'?(watch.length?watch.map(row).join(''):'<div class="hm-empty ok"><i class="fas fa-circle-check"></i><span>مفيش طالب محتاج متابعة</span></div>'):(board.length?board.map(function(r,i){return '<div class="hm-it"><span class="hm-rk r'+(i+1)+'">'+(i+1)+'</span>'+avatar(r.u,36)+'<span><b>'+esc(r.name)+'</b><small>'+r.n+' امتحان</small></span><em class="hm-sc '+homeSc(r.av)+'">'+r.av+'%</em></div>'}).join(''):'<div class="hm-empty"><span>لسه مفيش نتايج</span></div>');
+  var stuH='<section class="hm-sec">'+sh('الطلاب','',segTabs('st',HX.st,[['top','الأوائل'],['watch','محتاجين متابعة']]))+stuBody+'<button type="button" class="btn k sm hm-go" data-nav="students">كل الطلاب</button></section>';
+  var anaH='<section class="hm-sec">'+sh('التحليلات',HX.an==='pulse'?allH.length+' نتيجة':'',segTabs('an',HX.an,[['pulse','نبض الأسبوع'],['feed','آخر نشاط']]))+(HX.an==='feed'?feedBody:pulseBody)+'</section>';
+  $('#pn-home').innerHTML='<div class="hm">'+top+'<div class="hm-g"><div class="hm-col">'+attH+nowH+'</div><div class="hm-col">'+stuH+anaH+'</div></div></div>';
   try{hmCount()}catch(e){}
 }
 document.addEventListener('click',function(e){
-  var t=e.target.closest('[data-hx-tab],[data-hx-f],[data-hx-new]');if(!t)return;
+  var t=e.target.closest('[data-hx-tab],[data-hx-f],[data-hx-new],[data-hx-st],[data-hx-an]');if(!t)return;
   if(t.hasAttribute('data-hx-new')){wizard();return}
-  if(t.dataset.hxTab)HX.tab=t.dataset.hxTab;else if(t.dataset.hxF)HX.f=t.dataset.hxF;
+  if(t.dataset.hxTab)HX.tab=t.dataset.hxTab;else if(t.dataset.hxF)HX.f=t.dataset.hxF;else if(t.dataset.hxSt)HX.st=t.dataset.hxSt;else if(t.dataset.hxAn)HX.an=t.dataset.hxAn;
   drawHome();
 });
 var HM_SEEN={};
@@ -1808,9 +1841,10 @@ function drawStudents(){
   panel.innerHTML='<div class="st-head"><div><h1>الطلاب</h1><p>الأكواد والبيانات والمتابعة</p></div><span class="st-count"><b id="scnt"></b></span></div>'+
    '<div id="sreq"></div><div class="st-flt" id="sflt"></div>'+
    '<div class="st-tools"><label class="st-search"><i class="fas fa-magnifying-glass"></i><input class="inp" id="sq" aria-label="ابحث بالاسم أو الكود أو الموبايل" placeholder="ابحث بالاسم أو الكود أو الموبايل..."></label>'+
-   '<div class="st-add"><i class="fas fa-user-plus"></i><input class="inp" id="nn" placeholder="اسم طالب جديد بالكامل"><button class="btn" id="na"><i class="fas fa-plus"></i><span>إضافة وكود</span></button></div></div>'+
+   '<button type="button" class="btn" id="nadd" aria-label="طالب جديد" title="طالب جديد"><i class="fas fa-user-plus"></i></button>'+
+   '<div class="st-add" id="sadd" hidden><i class="fas fa-user-plus"></i><input class="inp" id="nn" placeholder="اسم طالب جديد بالكامل"><button class="btn" id="na"><i class="fas fa-plus"></i><span>إضافة وكود</span></button></div></div>'+
    '<div class="students-directory"><div class="scs" id="slist"></div></div>';
-  $('#na').onclick=addStudent;$('#nn').addEventListener('keydown',e=>{if(e.key==='Enter')addStudent()});$('#sq').addEventListener('input',drawStudents);
+  $('#na').onclick=addStudent;$('#nadd').onclick=()=>{const a=$('#sadd');a.hidden=!a.hidden;if(!a.hidden)$('#nn').focus()};$('#nn').addEventListener('keydown',e=>{if(e.key==='Enter')addStudent()});$('#sq').addEventListener('input',drawStudents);
   document.addEventListener('click',e=>{const menu=$('#slist .sc-more[open]');if(menu&&(!menu.contains(e.target)||e.target.closest('.sc-menu button')))menu.open=false});
   panel.addEventListener('keydown',e=>{if(e.key==='Escape'){const menu=$('#slist .sc-more[open]');if(menu){menu.open=false;$('summary',menu).focus();e.stopPropagation()}}});
   panel.addEventListener('click',e=>{
@@ -1927,7 +1961,7 @@ let sweeping=false;
 async function sweep(){if(sweeping||!READY)return;sweeping=true;try{for(const e of allExams()){const m=e.m;if(m.removed||!(+m.closesAt)||NOWT()<+m.closesAt||m.autoDelete===false)continue;await removeExam(e,'auto');toast('«'+e.title+'» انتهى واتمسح من القاعدة (النتايج في سجل الطلاب)',null,6000)}}catch(er){}sweeping=false}
 
 function drawExams(){const box=$('#pn-exams');
- if(!box.dataset.b){box.dataset.b=1;box.innerHTML='<div class="ph"><div><h1>الامتحانات</h1><p>أنشئ امتحان، اختار لونه وأيقونته، وحدد ميعاد نزوله وإغلاقه</p></div></div><div class="x-acts"><button class="btn" id="nx"><i class="fas fa-plus"></i> امتحان جديد</button><button class="btn k" id="xbi"><i class="fas fa-box-archive"></i> إزالة الأساسية</button></div><div class="x-flt" id="xf"></div><div id="xl" class="xg"></div>';
+ if(!box.dataset.b){box.dataset.b=1;box.innerHTML='<div class="ph"><div><h1>الامتحانات</h1><p>أنشئ امتحان، اختار لونه وأيقونته، وحدد ميعاد نزوله وإغلاقه</p></div></div><div class="x-acts"><button class="btn" id="nx"><i class="fas fa-plus"></i> امتحان جديد</button><details class="x-more"><summary aria-label="إجراءات إضافية" title="إجراءات إضافية">⋯</summary><div class="x-menu"><button class="btn k" id="xbi"><i class="fas fa-box-archive"></i> إزالة الأساسية</button></div></details></div><div class="x-flt" id="xf"></div><div id="xl" class="xg"></div>';
   $('#nx').onclick=()=>wizard();$('#xbi').onclick=async()=>{const bl=allExams().filter(e=>!e.custom&&!e.m.removed);if(!bl.length)return toast('الأساسية اتشالت قبل كده');if(!confirm('تشيل الامتحانات الأساسية ('+bl.length+') من عند الطلاب؟ النتايج القديمة هتفضل في سجلهم.'))return;for(const e of bl)await removeExam(e,'teacher');toast('اتشالت')};
   $('#xf').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;box.dataset.f=b.dataset.f;drawExams()}}
  const f=box.dataset.f||'all',ex=allExams(),cnt=k=>ex.filter(e=>k==='all'?!e.m.removed:status(e)===k).length;
@@ -1939,7 +1973,7 @@ function drawExams(){const box=$('#pn-exams');
   '<div class="xk-bd"><b>'+esc(e.title)+'</b><small>'+(e.custom?(KINDS[m.kind||(e.raw&&e.raw.kind)||'mcq']||KINDS.mcq)[0]:'امتحان أساسي')+(m.layout==='grid'?' · 2×2':'')+'</small></div>'+
   '<dl class="xk-st"><div><dd>'+e.q+'</dd><dt>سؤال</dt></div><div><dd>'+e.min+'</dd><dt>دقيقة</dt></div><div><dd>'+rows.length+'</dd><dt>حلّوا</dt></div><div><dd>'+(rows.length?avg+'%':'—')+'</dd><dt>المتوسط</dt></div></dl>'+
   '<div class="xk-m">'+(askCount(e.id)?'<button type="button" class="xk-ask" data-xask="'+esc(e.id)+'"><i class="fas fa-hand"></i> '+askCount(e.id)+' مش فاهم</button>':'')+(+m.opensAt?'<span><i class="fas fa-door-open"></i> '+(s==='sched'?'يفتح ':'فتح ')+esc(fmtWhen(+m.opensAt))+'</span>':'')+(+m.closesAt?'<span><i class="fas fa-lock"></i> '+(s==='ended'?'قفل ':'يقفل ')+esc(fmtWhen(+m.closesAt))+(m.autoDelete===false?'':' (ويتمسح)')+'</span>':'')+'<span><i class="fas fa-users"></i> '+esc(audText(m))+'</span></div>'+
-  '<div class="xk-a">'+(s==='removed'?'<button class="btn sm m" data-xrs="'+esc(e.id)+'"><i class="fas fa-rotate-left"></i> استرجاع</button>':'<button class="btn sm g" data-xe="'+esc(e.id)+'"><i class="fas fa-pen"></i> تعديل</button>'+(s==='draft'?'<button class="btn sm m" data-xpub="'+esc(e.id)+'">نشر</button>':'<button class="btn sm k" data-xtg="'+esc(e.id)+'">'+(m.open===false?'افتح':'اقفل')+'</button>')+'<button class="btn sm k" data-xdup="'+esc(e.id)+'" title="نسخ"><i class="fas fa-copy"></i> نسخ</button><button class="btn sm k" data-xres="'+esc(e.id)+'"><i class="fas fa-chart-simple"></i> النتايج</button><button class="btn sm r" data-xd="'+esc(e.id)+'" aria-label="حذف"><i class="fas fa-trash"></i></button>')+'</div></article>'}).join(''):'<div class="empty" style="grid-column:1/-1"><i class="fas fa-file-circle-plus"></i>مفيش امتحانات هنا. اضغط «امتحان جديد».</div>'}
+  '<div class="xk-a">'+(s==='removed'?'<button class="btn sm m" data-xrs="'+esc(e.id)+'"><i class="fas fa-rotate-left"></i> استرجاع</button>':'<button class="btn sm g" data-xe="'+esc(e.id)+'"><i class="fas fa-pen"></i> تعديل</button>'+(s==='draft'?'<button class="btn sm m" data-xpub="'+esc(e.id)+'">نشر</button>':'<button class="btn sm k" data-xtg="'+esc(e.id)+'">'+(m.open===false?'افتح':'اقفل')+'</button>')+'<details class="xk-more"><summary aria-label="إجراءات إضافية" title="إجراءات إضافية">⋯</summary><div class="sc-menu">'+'<button class="btn sm k" data-xdup="'+esc(e.id)+'"><i class="fas fa-copy"></i> نسخ</button>'+'<button class="btn sm k" data-xres="'+esc(e.id)+'"><i class="fas fa-chart-simple"></i> النتايج</button>'+'<button class="btn sm r" data-xd="'+esc(e.id)+'"><i class="fas fa-trash"></i> حذف</button>'+'</div></details>')+'</div></article>'}).join(''):'<div class="empty" style="grid-column:1/-1"><i class="fas fa-file-circle-plus"></i>مفيش امتحانات هنا. اضغط «امتحان جديد».</div>'}
 const gradeName=y=>{const u=Object.values(D.users).find(x=>x.profile&&x.profile.yearId===y);return u&&u.profile.gradeLabel||y};
 function examRows(id){const hs=[];allUids().forEach(u=>{const h=Object.values((D.users[u]||{}).history||{}).filter(y=>y&&y.exId===id).sort((a,b)=>b.time-a.time)[0];if(h)hs.push({u,sc:h.score,h})});return hs.sort((a,b)=>b.sc-a.sc)}
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-xe],[data-xd],[data-xtg],[data-xpub],[data-xdup],[data-xres],[data-xrs],[data-xr],[data-xask]');if(!t)return;const d=t.dataset,ex=allExams(),by=id=>ex.find(x=>x.id===id);
