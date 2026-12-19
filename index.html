@@ -1955,7 +1955,14 @@ async function login(){
  busy(true);lerr('');
  try{
   const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c})});
-  if(r&&r.ok){try{sessionStorage.setItem('byhim_tcode','1')}catch(e){}if(el)el.value='';enter();return}
+  if(r&&r.ok){
+   let j=null;try{j=await r.json()}catch(e){}
+   if(j&&j.token&&auth){
+    try{await auth.signInWithCustomToken(j.token)}
+    catch(e){busy(false);lerr('الكود صح بس مش قادر يفتح جلسة المعلم — جرب تاني');return}
+   }
+   try{sessionStorage.setItem('byhim_tcode','1')}catch(e){}if(el)el.value='';enter();return
+  }
   busy(false);if(el){el.value='';el.focus()}lerr('الكود غلط');
  }catch(e){busy(false);lerr('مش قادر يوصل للسيرفر — اتأكد من النت وجرب تاني')}
 }
