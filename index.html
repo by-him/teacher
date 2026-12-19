@@ -2130,7 +2130,7 @@ function drawPush(){
 }
 
 /* ───── التنقل ───── */
-function go(id){if(!({home:1,exams:1,grade:1,chat:1,cheat:1,monitor:1,admtabs:1})[id])id='home';PANEL=id;location.hash=id;$$('.pn').forEach(p=>p.classList.toggle('on',p.id==='pn-'+id));$$('.nv-i').forEach(b=>b.classList.toggle('on',b.dataset.p===id));$('main').scrollTop=0;
+function go(id){if(!({home:1,exams:1,grade:1,chat:1,cheat:1,monitor:1})[id])id='home';PANEL=id;location.hash=id;$$('.pn').forEach(p=>p.classList.toggle('on',p.id==='pn-'+id));$$('.nv-i').forEach(b=>b.classList.toggle('on',b.dataset.p===id));$('main').scrollTop=0;
  if(id==='cheat'){localStorage.setItem('byhim_cheat_seen',Date.now());cheatBadge()}if(id==='grade'){localStorage.setItem('byhim_grade_seen',String(Date.now()));gradeBadge()}paint(true)}
 document.addEventListener('click',e=>{const b=e.target.closest('.nv-i');if(b&&b.dataset.p)go(b.dataset.p)});
 function paint(){
@@ -5603,7 +5603,7 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
   }
 
   function setupHTML() {
-    return '<div class="ad2-ph"><h1>مفاتيح المعلم</h1><p>من هنا بتتحكم في كل حاجة في اللوحة وفي موقع الطالب. المكان ده مقفول بحساب أدمن.</p></div>' +
+    return '<div class="ad2-ph"><h1>مفاتيح المعلم</h1><p>من هنا بتتحكم في تابات اللوحة وكود دخول المعلم. المكان ده مقفول بحساب أدمن.</p></div>' +
       '<div class="ad2-card ad2-gate"><div class="ad2-gh"><i class="fas fa-user-shield"></i><div><b>أول مرة: اعمل حساب الأدمن</b><small>اكتب الإيميل والباسورد اللي هتفتح بيهم المكان ده من هنا ورايح. الباسورد بيتخزن مشفّر (هاش) في فايربيس، مش نص ظاهر.</small></div></div>' +
       '<label class="ad2-lb">الإيميل</label><input class="ad2-in" id="ad2-em" type="email" dir="ltr" autocomplete="username" inputmode="email" placeholder="name@mail.com">' +
       '<label class="ad2-lb">الباسورد</label><input class="ad2-in" id="ad2-pw" type="password" autocomplete="new-password" placeholder="8 حروف على الأقل">' +
@@ -5622,7 +5622,7 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
   }
 
   function consoleHTML() {
-    return '<div class="ad2-ph"><h1>مفاتيح المعلم</h1><p>كل تاب في اللوحة وكل حاجة في موقع الطالب، بمفتاح واحد لكل واحدة. اللي بتقفله بيختفي من مكانه، واللي بتفتحه بيرجع زي ما كان.</p>' +
+    return '<div class="ad2-ph"><h1>مفاتيح المعلم</h1><p>كل تاب في اللوحة، بمفتاح واحد لكل واحدة. اللي بتقفله بيختفي من الدوك، وكود دخول المعلم تحت في نفس الصفحة.</p>' +
       '<div class="ad2-sum" id="ad2-sum"></div></div>' +
       '<div class="ad2-card" id="ad2-c-tabs"></div>' +
       '<div class="ad2-card" id="ad2-c-code"></div>' +
@@ -5776,16 +5776,7 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
   }
 
   /* ───── اختصار في البار العلوي ───── */
-  function hookTop() {
-    var me = document.querySelector('#app .top .me');
-    if (!me || $('#adm-top')) return;
-    var b = document.createElement('button');
-    b.className = 'adm-topbtn'; b.id = 'adm-top'; b.type = 'button';
-    b.title = 'مفاتيح المعلم'; b.setAttribute('aria-label', 'مفاتيح المعلم');
-    b.innerHTML = '<i class="fas fa-user-shield"></i>';
-    b.onclick = function () { try { window.go(TID) } catch (e) {} };
-    me.insertBefore(b, me.firstChild)
-  }
+  function hookTop() { return; }
 
   /* ───── تشغيل ───── */
   function boot() {
