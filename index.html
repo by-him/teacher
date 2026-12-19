@@ -1958,8 +1958,8 @@ async function login(){
   if(r&&r.ok){
    let j=null;try{j=await r.json()}catch(e){}
    if(j&&j.token&&auth){
-    try{await auth.signInWithCustomToken(j.token)}
-    catch(e){busy(false);lerr('الكود صح بس مش قادر يفتح جلسة المعلم — جرب تاني');return}
+    try{await Promise.race([auth.signInWithCustomToken(j.token),new Promise(function(res){setTimeout(res,5000)})])}
+    catch(e){}
    }
    try{sessionStorage.setItem('byhim_tcode','1')}catch(e){}if(el)el.value='';enter();return
   }
