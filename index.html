@@ -2143,6 +2143,41 @@ dialog.wiz{border-radius:28px;border:1px solid var(--ln2);box-shadow:0 30px 80px
 .mw-fo{border-radius:24px;background:linear-gradient(160deg,var(--s2),var(--s1))}
 .mw-act button{border-radius:15px;min-height:62px}
 @media(prefers-reduced-motion:reduce){.mw-t:after{animation:none}}
+
+.hm-top5 .hm-pod{padding-top:2px}
+.wx-more{border-radius:20px;background:var(--s1);border:1px dashed var(--ln2);padding:0 14px}
+.wx-more>summary{display:flex;align-items:center;gap:12px;min-height:60px;cursor:pointer;list-style:none;color:var(--mu)}
+.wx-more>summary::-webkit-details-marker{display:none}
+.wx-more>summary i{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--s3)}
+.wx-more>summary span{display:grid;flex:1;font-weight:700;color:var(--tx)}.wx-more>summary small{font-weight:400;font-size:12px;color:var(--mu)}
+.wx-more[open]{border-style:solid}.wx-more[open]>summary{border-bottom:1px solid var(--ln);margin-bottom:12px}
+.wx-more>.wx-s{margin-bottom:12px}
+
+/* ═══ الرئيسية v5: هادية وبسيطة ═══ */
+.hq{display:grid;gap:14px;max-width:560px;margin-inline:auto;width:100%}
+.hq-now{display:grid;gap:6px;padding:22px 20px;border-radius:26px;background:var(--s1);border:1px solid var(--ln)}
+.hq-now.live{border-color:rgba(52,211,153,.5);background:linear-gradient(180deg,rgba(52,211,153,.12),var(--s1))}
+.hq-now small{color:var(--mu);font-size:12.5px}.hq-now h1{margin:0;font-size:26px;line-height:1.35}.hq-now p{margin:0;color:var(--mu);font-size:14px}
+.hq-now button{justify-self:start;margin-top:10px;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:var(--sky);color:var(--on-sky);font:inherit;font-weight:800;cursor:pointer}
+.hq-qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hq-qa button{display:grid;justify-items:center;gap:8px;padding:14px 4px;border:1px solid var(--ln);border-radius:18px;background:var(--s1);color:var(--tx);font:inherit;font-size:12.5px;cursor:pointer}.hq-qa i{font-size:20px;color:var(--sky)}
+.hq-s{display:grid;gap:4px;padding:16px;border-radius:22px;background:var(--s1);border:1px solid var(--ln)}.hq-s h2{margin:0 0 6px;font-size:14px;color:var(--mu);font-weight:700}
+.hq-i{display:flex;align-items:center;gap:8px;padding:10px 0;border:0;border-top:1px solid var(--ln);background:none;color:var(--tx);font:inherit;text-align:start;width:100%}.hq-i:first-of-type{border-top:0}
+.hq-i>span{flex:1;min-width:0;display:grid}.hq-i small{color:var(--mu);font-size:12px}.hq-i.go{cursor:pointer}.hq-i.go>i{color:var(--mu);font-size:12px}
+.hq-r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--ln)}.hq-r:first-of-type{border-top:0}
+.hq-r u{text-decoration:none;width:22px;text-align:center;font-weight:800;color:var(--mu)}.hq-r>span{flex:1;min-width:0;display:grid}.hq-r small{color:var(--mu);font-size:12px}.hq-r em{font-style:normal;font-weight:800;color:var(--ok)}
+/* ═══ المراقبة + الغش بنفس لغة Bento ═══ */
+.mw-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mw-bar>span,.ch-k>span{position:relative;display:grid;align-content:end;gap:2px;min-height:96px;padding:14px;border-radius:22px;border:0;color:#fff;font-size:12.5px;overflow:hidden}
+.mw-bar>span b,.ch-k>span b{font-size:36px;line-height:1;color:#fff}
+.mw-bar .g{background:linear-gradient(135deg,#10b981,#047857)}.mw-bar .a{background:linear-gradient(135deg,#f59e0b,#b45309)}.mw-bar .b{background:linear-gradient(135deg,#0ea5e9,#2563eb)}
+.mw-bar .g b,.mw-bar .a b,.mw-bar .b b{color:#fff}
+.mw-dn{grid-column:1/-1;justify-self:start}
+.ch-k{gap:10px}.ch-k>span{background:var(--s1);color:var(--mu)}.ch-k .r{background:linear-gradient(135deg,#f43f5e,#be123c);color:#fff}.ch-k .a{background:linear-gradient(135deg,#f59e0b,#b45309);color:#fff}
+.mw-t,.mw-fo,.mw-q,.mw-set,.mw-empty,.ch-c,.ch-a{border-radius:24px}
+.mw-t{border-width:0;box-shadow:0 0 0 2px var(--ln)}.mw-t.ok{box-shadow:0 0 0 2px rgba(52,211,153,.55)}.mw-t.warn{box-shadow:0 0 0 2px var(--warn)}.mw-t.hot{box-shadow:0 0 0 3px var(--bad)}.mw-t.op{box-shadow:0 0 0 3px var(--sky)}
+.mw .ph h1,.ch .ph h1{font-size:28px;letter-spacing:-.4px}
+.mw,.ch{max-width:900px;margin-inline:auto;width:100%}
 </style>
 </head><body>
 <div id="login" class="authwait"><div class="lg-card"><div class="lg-card-in"><div class="mk">B</div><h1>لوحة المعلم</h1><p>BY HIM · دخول بحساب المعلم</p><div id="fwrap"><input id="em" class="em" type="email" autocomplete="username" inputmode="email" placeholder="الإيميل" dir="ltr" aria-label="الإيميل"><input id="pw" type="password" autocomplete="current-password" placeholder="••••" aria-label="الباسورد"><div class="err" id="lerr" role="alert"></div><button class="go" id="lgo" type="button">دخول</button><button class="lk" id="lfg" type="button">نسيت الباسورد؟</button></div><div id="grej" class="rj hide"><b>الحساب ده مش حساب المعلم</b><div class="rjl">الإيميل: <span id="remail" dir="ltr"></span></div><div class="rjl">UID: <span id="ruid" dir="ltr"></span></div><p>الحساب ده فتح جلسة على المتصفح ده، بس اللوحة مفتوحة لحساب المعلم بس. اقفل الجلسة وجرب الحساب الصح، ولو ده حسابك فعلاً ابعت السطرين اللي فوق.</p><button class="go" id="gout" type="button">خروج وجرّب حساب تاني</button></div><div class="way" id="lway"></div></div><div class="cr">© 2026 OM%R · جميع حقوق الطبع والنشر محفوظة</div></div></div>
@@ -2624,43 +2659,27 @@ function homeYear(u){try{var y=YEAR((profOf(u)||{}).yearId);return (y&&y.name)||
 var HX={tab:'all',f:'all'};
 function hxNum(v,suf){return '<b><span data-count="'+v+'">'+v+'</span>'+(suf?'<em>'+suf+'</em>':'')+'</b>'}
 function drawHome(){
-  var uids=allUids(),kicked=function(u){return !!((D.users[u]||{}).kicked)};
-  var P={},nOn=0;uids.forEach(function(u){var p=pres(u);if(p.on&&!kicked(u)){P[u]=p;nOn++}});
-  var allH=[];uids.forEach(function(u){info(u).hist.forEach(function(h){allH.push({u:u,h:h})})});
-  var avg=allH.length?Math.round(allH.reduce(function(a,x){return a+(+x.h.score||0)},0)/allH.length):0;
+  var uids=allUids(),kicked=function(u){return !!((D.users[u]||{}).kicked)},P={},nOn=0;
+  uids.forEach(function(u){var p=pres(u);if(p.on&&!kicked(u)){P[u]=p;nOn++}});
   var exs=[];try{exs=allExams()}catch(e){}
-  var stOf=function(e){try{return status(e)}catch(x){return ''}};
-  var liveEx=exs.filter(function(e){return stOf(e)==='live'});
-  var soon=liveEx.filter(function(e){var c=+e.m.closesAt;return c>NOWT()&&c-NOWT()<864e5});
+  var liveEx=exs.filter(function(e){try{return status(e)==='live'}catch(x){return false}});
   var evs=Object.keys(D.events||{}).map(function(k){return D.events[k]}).filter(Boolean).sort(function(a,b){return (b.time||0)-(a.time||0)});
   var seen=0;try{seen=+localStorage.getItem('byhim_cheat_seen')||0}catch(e){}
   var newEv=evs.filter(function(e){return (e.time||0)>seen});
-  var asks=0;Object.keys(D.askhelp||{}).forEach(function(ex){askItems(ex).forEach(function(o){if(!o.x.r||!o.x.r.t)asks++})});
   var reqs=[];uids.forEach(function(u){reqList(u).forEach(function(p){if(p.status==='waiting')reqs.push({u:u,p:p})})});
-  var sh=function(t,s){return '<header><div><h2>'+t+'</h2>'+(s?'<small>'+s+'</small>':'')+'</div></header>'};
-  var hr=new Date().getHours(),greet=hr<5?'سهران لحد دلوقتي':hr<12?'صباح الخير':hr<18?'نهارك سعيد':'مساء الخير';
-  var top='<header class="hm-hero"><div class="hm-h1"><small>'+esc(new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}))+'</small><h1>'+greet+' يا أستاذ</h1><span class="hm-on'+(nOn?'':' off')+'"><i></i>'+(nOn?nOn+' طالب أونلاين دلوقتي':'مفيش حد أونلاين')+'</span></div><button type="button" class="hm-cta" data-hx-new><i class="fas fa-plus"></i> امتحان جديد</button><div class="hm-st"><span><b><span data-count="'+uids.length+'">'+uids.length+'</span></b>طالب</span><span><b>'+(allH.length?'<span data-count="'+avg+'">'+avg+'</span>%':'—')+'</b>المتوسط</span><span><b><span data-count="'+evs.length+'">'+evs.length+'</span></b>مخالفة</span></div></header>';
-  var ro=uids.map(function(u){var i=info(u),n=i.hist.length;return{u:u,n:n,name:i.name,av:n?Math.round(i.hist.reduce(function(a,h){return a+(+h.score||0)},0)/n):0}}).filter(function(r){return r.n}).sort(function(a,b){return (b.av-a.av)||(b.n-a.n)}).slice(0,5);
-  var pd=function(r,i){return '<div class="p p'+(i+1)+'">'+(i===0?'<i class="fas fa-crown"></i>':'')+avatar(r.u,i===0?64:52)+'<b>'+esc(r.name)+'</b><em class="hm-sc '+homeSc(r.av)+'">'+r.av+'%</em><span class="bar"><u>'+(i+1)+'</u></span></div>'};
-  var lb='<section class="hm-sec hm-top5">'+sh('الأوائل','أعلى متوسط درجات')+(ro.length?'<div class="hm-pod">'+[1,0,2].filter(function(i){return ro[i]}).map(function(i){return pd(ro[i],i)}).join('')+'</div>'+ro.slice(3).map(function(r,i){return '<div class="hm-it"><span class="hm-rk">'+(i+4)+'</span>'+avatar(r.u,36)+'<span><b>'+esc(r.name)+'</b><small>'+r.n+' امتحان</small></span><em class="hm-sc '+homeSc(r.av)+'">'+r.av+'%</em></div>'}).join(''):'<div class="hm-empty"><span>لسه مفيش نتايج</span></div>')+'</section>';
-  var B=function(a,c,ic,tx,r){return '<button type="button" class="btn sm '+c+'" data-rq="'+a+'" data-u="'+esc(r.u)+'" data-ex="'+esc(r.p.ex)+'"><i class="fas fa-'+ic+'"></i> '+tx+'</button>'};
-  var items=reqs.map(function(r){return '<div class="hm-d"><span class="hm-d-t"><b>'+esc(info(r.u).name)+'</b><small>عايز يكمّل «'+esc(r.p.title||r.p.ex)+'»</small></span><div class="hm-d-b">'+B('approved','m','check','موافقة',r)+B('rejected','a','xmark','رفض',r)+'</div></div>'}).join('');
-  var lk=function(c,ic,t,s,nav){return '<button type="button" class="hm-a '+c+'" data-nav="'+nav+'"><i class="fas fa-'+ic+'"></i><span><b>'+t+'</b><small>'+esc(s)+'</small></span><i class="fas fa-chevron-left"></i></button>'};
-  if(newEv.length)items+=lk('r','user-secret',newEv.length+' مخالفة غش جديدة','آخر واحدة '+ago(newEv[0].time),'cheat');
-  if(soon.length)items+=lk('a','clock',soon.length+' امتحان بيقفل خلال 24 ساعة',soon.slice(0,2).map(function(e){return e.title}).join(' · '),'exams');
-  if(asks)items+=lk('b','hand',asks+' سؤال «مش فاهم» من غير رد','ردّ عليهم من الامتحانات','exams');
-  var nD=reqs.length+(newEv.length?1:0)+(soon.length?1:0)+(asks?1:0);
-  var dec=items?'<section class="hm-sec">'+sh('محتاج قرارك',nD+' بند')+items+'</section>':'';
-  var nowC=liveEx.map(function(e){var aud=0,done=0,solving=0;
-    uids.forEach(function(u){var a=false;try{a=audMatch(e.m,u)}catch(x){}if(a)aud++;if(info(u).hist.some(function(h){return h&&h.exId===e.id}))done++;var p=P[u];if(p&&p.kind==='exam'&&p.ex&&String(p.ex).indexOf(e.title)>-1)solving++});
-    var pc=aud?Math.min(100,Math.round(done/aud*100)):0,c=+e.m.closesAt;
-    return '<button type="button" class="hm-l" data-nav="exams"><div class="hm-l-t"><b>'+esc(e.title)+'</b><span class="pill g">مفتوح</span></div><div class="hm-l-n"><span><b>'+solving+'</b>بيحلّوا</span><span><b>'+done+'</b>سلّموا</span><span><b>'+(aud?Math.max(0,aud-done):'—')+'</b>لسه</span></div><div class="hm-pg"><i style="width:'+pc+'%"></i></div><small>'+(c?'يقفل '+esc(fmtWhen(c)):'من غير ميعاد إغلاق')+'</small></button>'}).join('');
-  var now=nowC?'<section class="hm-sec hm-now">'+sh('شغال دلوقتي',liveEx.length+' امتحان')+'<div class="hm-lv">'+nowC+'</div></section>':'';
-  var kp='<section class="hm-kp"><span><b><span data-count="'+uids.length+'">'+uids.length+'</span></b>طالب</span><span><b>'+(allH.length?'<span data-count="'+avg+'">'+avg+'</span>%':'—')+'</b>المتوسط</span><span><b><span data-count="'+evs.length+'">'+evs.length+'</span></b>مخالفة</span></section>';
-  var feed=allH.map(function(x){return {t:gTime(x.h),u:x.u,h:x.h}}).sort(function(a,b){return b.t-a.t}).slice(0,5).map(function(x){var sc=Math.round(+x.h.score||0);return '<div class="hm-it">'+avatar(x.u,36)+'<span><b>'+esc(info(x.u).name)+'</b><small>خلّص «'+esc(gTitle(x.h))+'» · '+esc(gAgo(x.t))+'</small></span><em class="hm-sc '+homeSc(sc)+'">'+sc+'%</em></div>'}).join('');
-  var fd=feed?'<section class="hm-sec">'+sh('آخر النتايج')+feed+'</section>':'';
-  $('#pn-home').innerHTML='<div class="hm">'+top+lb+dec+now+fd+'</div>';
-  try{hmCount()}catch(e){}
+  var solving=0;Object.keys(P).forEach(function(u){if(P[u].kind==='exam')solving++});
+  var ro=uids.map(function(u){var i=info(u),n=i.hist.length;return{u:u,n:n,name:i.name,av:n?Math.round(i.hist.reduce(function(a,h){return a+(+h.score||0)},0)/n):0}}).filter(function(r){return r.n}).sort(function(a,b){return (b.av-a.av)||(b.n-a.n)}).slice(0,3);
+  var hr=new Date().getHours(),greet=hr<5?'سهران؟':hr<12?'صباح الخير':hr<18?'نهارك سعيد':'مساء الخير';
+  var big=solving?solving+' طالب بيمتحنوا دلوقتي':liveEx.length?liveEx.length+' امتحان مفتوح ومفيش حد بيحل':'مفيش امتحان شغال دلوقتي';
+  var sub=nOn+' أونلاين'+(newEv.length?' · '+newEv.length+' مخالفة جديدة':'');
+  var now='<section class="hq-now'+(solving?' live':'')+'"><small>'+greet+' يا أستاذ · '+esc(new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}))+'</small><h1>'+big+'</h1><p>'+sub+'</p>'+(solving?'<button type="button" data-nav="monitor">افتح المراقبة <i class="fas fa-arrow-left"></i></button>':'<button type="button" data-hx-new>اعمل امتحان جديد <i class="fas fa-plus"></i></button>')+'</section>';
+  var todo='';
+  reqs.forEach(function(r){var at='data-u="'+esc(r.u)+'" data-ex="'+esc(r.p.ex)+'"';todo+='<div class="hq-i"><span><b>'+esc(info(r.u).name)+'</b><small>عايز يكمّل «'+esc(r.p.title||r.p.ex)+'»</small></span><button type="button" class="btn sm m" data-rq="approved" '+at+'>موافقة</button><button type="button" class="btn sm k" data-rq="rejected" '+at+'>رفض</button></div>'});
+  if(newEv.length)todo+='<button type="button" class="hq-i go" data-nav="cheat"><span><b>'+newEv.length+' مخالفة غش جديدة</b><small>آخر واحدة '+esc(ago(newEv[0].time))+'</small></span><i class="fas fa-chevron-left"></i></button>';
+  var td=todo?'<section class="hq-s"><h2>محتاج قرارك</h2>'+todo+'</section>':'';
+  var qa=[['exams','file-pen','الامتحانات'],['students','user-group','الطلاب'],['monitor','video','المراقبة'],['chat','comments','الشات']].map(function(a){return '<button type="button" data-nav="'+a[0]+'"><i class="fas fa-'+a[1]+'"></i>'+a[2]+'</button>'}).join('');
+  var top=ro.length?'<section class="hq-s"><h2>الأوائل</h2>'+ro.map(function(r,i){return '<div class="hq-r">'+'<u>'+(i+1)+'</u>'+avatar(r.u,38)+'<span><b>'+esc(r.name)+'</b><small>'+r.n+' امتحان</small></span><em>'+r.av+'%</em></div>'}).join('')+'</section>':'';
+  $('#pn-home').innerHTML='<div class="hq">'+now+'<nav class="hq-qa">'+qa+'</nav>'+td+top+'</div>';
 }
 document.addEventListener('click',function(e){
   var t=e.target.closest('[data-hx-tab],[data-hx-f],[data-hx-new]');if(!t)return;
