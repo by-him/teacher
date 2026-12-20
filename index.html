@@ -4493,6 +4493,45 @@ function yrSel(i){
     _mpTick = setTimeout(function () { _mpTick = null; _mpLast = Date.now(); try { drawMonitor() } catch (e) {} }, wait);
   }
 
+  /* جسم الكارت المفتوح: نفس الماركب في الرسم الكامل وفي الفتح في مكانه */
+  function monBodyHTML(r, evs, gates, nm) {
+    var u = r.uid;
+    var g = gates.filter(function (x) { return x.uid === u && String(x.ex) === String(r.ex) })[0];
+    var myEv = evs.filter(function (e) { return e.uid === u && String(e.ex) === String(r.ex) }).slice(0, 4);
+    return '<div class="mn-body">' +
+      (g ? '<div class="mn-gate"><b>' + esc(nm) + (g.src === 'exit' ? ' عايز يخرج من غير تسليم' : ' عايز يرجع') + '</b><div class="row"><button class="btn sm m" data-mpgate="approved" data-src="' + esc(g.src) + '" data-ex="' + esc(g.ex) + '" data-u="' + esc(g.uid) + '">' + (g.src === 'exit' ? 'اسمحله يخرج' : 'اسمحله') + '</button><button class="btn sm r" data-mpgate="rejected" data-src="' + esc(g.src) + '" data-ex="' + esc(g.ex) + '" data-u="' + esc(g.uid) + '">ارفض</button></div></div>' : '') +
+      '<div class="mn-ev">' + (myEv.length ? myEv.map(function (e) {
+        var L = lbl(e.type);
+        return '<div class="mn-e ' + L[2] + '"><span>' + esc(L[0]) + '</span><em>' + (e.at ? ago(e.at) : '') + '</em></div>';
+      }).join('') : '<div class="mn-e"><span>مفيش أحداث</span><em></em></div>') + '</div>' +
+      '</div>';
+  }
+
+  /* فتح/قفل الكارت في مكانه: بنضيف أو نشيل جسم الكارت بس.
+     إعادة بناء الشاشة كلها على كل ضغطة كانت بتخلي الصفحة تختفي وتيجي فلاش */
+  function toggleCard(cardEl, key) {
+    var item = cardEl && cardEl.closest ? cardEl.closest('.mn-item.mc') : null;
+    if (!item) return false;
+    var open = !!OPEN[key], body = null, i;
+    for (i = 0; i < item.children.length; i++) if (item.children[i].classList.contains('mn-body')) body = item.children[i];
+    if (open && !body) {
+      var r = null;
+      sessRows().forEach(function (x) { if (x.ex + '|' + x.uid === key) r = x });
+      if (!r) return false;
+      var wrap = document.createElement('div');
+      wrap.innerHTML = monBodyHTML(r, allEvents(), pendingGates(), (D.students[r.uid] || {}).name || r.s.name || r.uid);
+      body = wrap.firstElementChild;
+      if (!body) return false;
+    }
+    item.classList.toggle('op', open);
+    cardEl.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { if (!item.contains(body)) item.appendChild(body) }
+    else if (body && body.parentNode) body.remove();
+    /* لو جسم الكارت طلع تحت الشاشة، نقرّب الكارت عشان المستخدم يشوف اللي فتح */
+    if (open) { try { item.scrollIntoView({ block: 'nearest' }) } catch (e) {} }
+    return true;
+  }
+
   function drawMonitor() {
     var box = document.getElementById('pn-monitor');
     if (!box) return;
@@ -4527,7 +4566,8 @@ function yrSel(i){
     var _sig = V + '|' + nLive + '|' + nSus + '|' + nAl + '|' + rows.length + '|' + items.length + '|' + Math.floor(Date.now() / 30000);
     rows.forEach(function (r) {
       var st = statusOf(r);
-      _sig += '#' + r.ex + '|' + r.uid + '|' + st.k + '|' + (r.s.cam || '') + '|' + (r.s.faceOk === false ? 0 : 1) + '|' + (r.s.block ? 1 : 0) + '|' + (r.s.title || '') + '|' + ((D.students[r.uid] || {}).name || '') + '|' + Math.round((nowT() - (+r.s.startedAt || nowT())) / 60000) + '|' + (OPEN[r.ex + '|' + r.uid] ? 1 : 0) + '|' + (RK[String(r.ex) + '|' + r.uid] || 0);
+      /* فتح/قفل الكارت مش داخل في البصمة: الكارت بيتفتح في مكانه من غير رسمة كاملة */
+      _sig += '#' + r.ex + '|' + r.uid + '|' + st.k + '|' + (r.s.cam || '') + '|' + (r.s.faceOk === false ? 0 : 1) + '|' + (r.s.block ? 1 : 0) + '|' + (r.s.title || '') + '|' + ((D.students[r.uid] || {}).name || '') + '|' + Math.round((nowT() - (+r.s.startedAt || nowT())) / 60000) + '|' + (RK[String(r.ex) + '|' + r.uid] || 0);
     });
     items.forEach(function (it) { _sig += '@' + (it.at || 0) + '|' + it.uid + '|' + it.txt + '|' + (it.g ? it.g.src : '') });
     _sig += '!' + camModeOf(SET) + '|' + (SET.lockTab !== false ? 1 : 0);
@@ -4548,9 +4588,6 @@ function yrSel(i){
       var open = !!OPEN[key];
       var nm = (D.students[u] || {}).name || s.name || u;
       var mins = Math.max(0, Math.round((nowT() - (+s.startedAt || nowT())) / 60000));
-      var myEv = evs.filter(function (e) { return e.uid === u && String(e.ex) === String(r.ex) }).slice(0, 4);
-      var g = gates.filter(function (x) { return x.uid === u && String(x.ex) === String(r.ex) })[0];
-
       var cam = '<div class="mn-thumb' + (s.cam === 'on' ? '' : ' off') + '" id="mpth-' + esc(key) + '">' +
         '<video data-mpv="' + esc(key) + '" autoplay playsinline muted></video>' +
         '<div class="e"><i class="fas fa-video-slash"></i><span>' + (s.cam === 'on' ? 'بيتصل...' : 'الكاميرا مقفولة') + '</span></div></div>';
@@ -4567,16 +4604,7 @@ function yrSel(i){
       var cardHead = '<div class="mn-shot">' + cam + stw +
         '<div class="mc-ov">' + who + (flags ? '<div class="mc-fl">' + flags + '</div>' : '') + cta + '</div></div>';
 
-      var body = '';
-      if (open) {
-        body = '<div class="mn-body">' +
-          (g ? '<div class="mn-gate"><b>' + esc(nm) + (g.src === 'exit' ? ' عايز يخرج من غير تسليم' : ' عايز يرجع') + '</b><div class="row"><button class="btn sm m" data-mpgate="approved" data-src="' + esc(g.src) + '" data-ex="' + esc(g.ex) + '" data-u="' + esc(g.uid) + '">' + (g.src === 'exit' ? 'اسمحله يخرج' : 'اسمحله') + '</button><button class="btn sm r" data-mpgate="rejected" data-src="' + esc(g.src) + '" data-ex="' + esc(g.ex) + '" data-u="' + esc(g.uid) + '">ارفض</button></div></div>' : '') +
-          '<div class="mn-ev">' + (myEv.length ? myEv.map(function (e) {
-            var L = lbl(e.type);
-            return '<div class="mn-e ' + L[2] + '"><span>' + esc(L[0]) + '</span><em>' + (e.at ? ago(e.at) : '') + '</em></div>';
-          }).join('') : '<div class="mn-e"><span>مفيش أحداث</span><em></em></div>') + '</div>' +
-          '</div>';
-      }
+      var body = open ? monBodyHTML(r, evs, gates, nm) : '';
 
       var rk = RK[String(r.ex) + '|' + u] || 0;
       cardHead = cardHead.replace('<div class="mn-shot">', '<div class="mn-shot">' + (rk ? '<span class="mn-rk' + (rk >= 3 ? ' hi' : '') + '"><i class="fas fa-triangle-exclamation"></i> ' + rk + '</span>' : ''));
@@ -4651,7 +4679,7 @@ function yrSel(i){
     if (op && !e.target.closest('.mn-cta')) {
       var k = op.getAttribute('data-mpopen');
       OPEN[k] = !OPEN[k];
-      drawMonitor();
+      if (!toggleCard(op, k)) drawMonitor();
       return;
     }
     var g = e.target.closest('[data-mpgate]');
