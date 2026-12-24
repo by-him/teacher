@@ -69,7 +69,7 @@
   async function call(path, body, opt) {
     opt = opt || {};
     var h = { 'Content-Type': 'application/json' };
-    if (opt.admin) { var k = adminKey(); if (!k) return { ok: false, error: 'nokey' }; h['X-Admin-Key'] = k; }
+    if (opt.admin) { var k = adminKey(); if (k) h['X-Admin-Key'] = k; else { try { var _fu = (window.firebase && firebase.auth) ? firebase.auth().currentUser : null; if (_fu) h['Authorization'] = 'Bearer ' + await _fu.getIdToken(); } catch (e) {} } }
     try {
       var r = await fetch(API + path, { method: opt.method || 'POST', headers: h, body: opt.method === 'GET' ? undefined : JSON.stringify(body || {}) });
       var j = await r.json().catch(function () { return {}; });
@@ -313,7 +313,7 @@
   window.BYPush = {
     init: init, enable: enable, sync: sync, supported: supported, permission: perm,
     toast: toast, row: row, remind: remind, isRem: isRem, event: event, send: send,
-    setKey: setKey, hasKey: function () { return !!adminKey(); },
+    setKey: setKey, hasKey: function () { return !!adminKey() || !!(window.firebase && firebase.auth && firebase.auth().currentUser); },
     log: function () { return call('/admin/log', null, { admin: true, method: 'GET' }); },
     cleanup: function () { return call('/admin/cleanup', {}, { admin: true }); },
     ios: function () { return isIOS && !standalone; },
