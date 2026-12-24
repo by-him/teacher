@@ -1774,7 +1774,7 @@ dialog.ld footer .btn{white-space:nowrap}
 </script>
 <script>/* ═══════════ لوحة المعلم — BY HIM ═══════════
    الإعدادات (غيّرها من هنا بس) */
-const CONFIG={tele:{token:'8774095768:AAFRjiV_DM4Fy1vVWL5Qm6ShZEHRA3u2TIQ',chat:'8346542126'}};
+const CONFIG={tele:{}};/* التوكن بقى Secret على by-him-auth (TELEGRAM_TOKEN) — مش في الصفحة */
 /* ───────────────────────────────────────────────────────────
    الامتحانات الأساسية (الأربعة الحاليين). دي للعرض والإعدادات بس.
    أسئلتهم نفسها موجودة في index.html (LEVELS_DB).
@@ -1847,9 +1847,9 @@ let actx=null;function beep(){try{actx=actx||new(window.AudioContext||window.web
 const TG=(()=>{try{return Object.assign({on:true,gap:120000},JSON.parse(localStorage.getItem('byhim_tg')||'{}'))}catch(e){return{on:true,gap:120000}}})();
 const tgSave=()=>{try{localStorage.setItem('byhim_tg',JSON.stringify(TG))}catch(e){}};
 let TGB=[],TGT=null;
-function tgSend(t){if(!CONFIG.tele.token||!t)return;fetch('https://api.telegram.org/bot'+CONFIG.tele.token+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:CONFIG.tele.chat,text:t,disable_web_page_preview:true})}).catch(()=>{})}
+function tgSend(t){if(!t)return;var a=null;try{a=firebase.auth&&firebase.auth()}catch(e){}var u=a&&a.currentUser;if(!u)return;u.getIdToken().then(function(tk){return fetch('https://by-him-auth.omarkakrotot.workers.dev/tg/send',{method:'POST',headers:{'Content-Type':'application/json',authorization:'Bearer '+tk},body:JSON.stringify({text:String(t).slice(0,3800)})})}).catch(function(){})}
 function tgFlush(){const now=Date.now(),last=+(localStorage.getItem('byhim_tg_last')||0);if(now-last<TG.gap-5000){if(!TGT)TGT=setTimeout(tgFlush,last+TG.gap-now);return}TGT=null;const b=TGB.splice(0);if(!b.length)return;localStorage.setItem('byhim_tg_last',now);tgSend(b.length===1?b[0]:'📋 '+b.length+' تنبيهات:\n'+b.map(x=>'• '+x).join('\n'))}
-function tele(m){if(!TG.on||!CONFIG.tele.token)return;TGB.push(String(m));if(TGB.length>25)TGB.shift();const wait=Math.max(0,(+(localStorage.getItem('byhim_tg_last')||0))+TG.gap-Date.now());if(!wait){tgFlush();return}if(!TGT)TGT=setTimeout(tgFlush,wait)}
+function tele(m){if(!TG.on)return;TGB.push(String(m));if(TGB.length>25)TGB.shift();const wait=Math.max(0,(+(localStorage.getItem('byhim_tg_last')||0))+TG.gap-Date.now());if(!wait){tgFlush();return}if(!TGT)TGT=setTimeout(tgFlush,wait)}
 const allUids=()=>[...new Set([...Object.keys(D.students),...Object.keys(D.users).filter(u=>!(D.users[u]||{}).removed||D.students[u])])];
 function info(uid){const s=D.students[uid]||{},u=D.users[uid]||{},p=Object.assign({},u.profile,u.teacher_profile),g=u.google||{};return{s,u,p,name:s.name||u.name||uid,photo:phOk(g.photo)?g.photo:'',hist:Object.values(u.history||{}).filter(x=>x&&typeof x.score==='number')}}
 /* ── الحضور المباشر ────────────────────────────────────────────────────
