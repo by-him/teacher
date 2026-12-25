@@ -2842,7 +2842,7 @@ function restorePlan(id){
   return {ok:true,up:{
     ['exams_custom/'+id]:{title:a.title,desc:a.desc||'',kind:kind,layout:null,qj:a.qj,n:qs.length,total:total,createdAt:now,updatedAt:now,v:3},
     ['exams_idx/'+id]:{title:a.title,desc:a.desc||'',kind:kind,n:qs.length,createdAt:now,updatedAt:now},
-    ['exams_meta/'+id]:{open:true,minutes:+a.minutes||null,lessons:(a.lessons&&a.lessons.length)?a.lessons:null,theme:a.theme||['#2d5bff','#1c3fc4'],icon:a.icon||null,desc:a.desc||null,opensAt:null,closesAt:null,autoDelete:true,removed:null,updatedAt:now}
+    ['exams_meta/'+id]:{open:true,draft:false,minutes:+a.minutes||null,lessons:(a.lessons&&a.lessons.length)?a.lessons:null,theme:a.theme||['#2d5bff','#1c3fc4'],icon:a.icon||null,desc:a.desc||null,opensAt:now,closesAt:null,autoDelete:true,removed:null,updatedAt:now}
   }}
 }
 async function restoreExam(id){
@@ -3099,8 +3099,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-xe],
  if(d.xask){askDialog(by(d.xask));return}
  if(d.xe)openWizard(d.xe);
  else if(d.xdup){const e0=by(d.xdup);openWizard(null,e0)}
- else if(d.xtg){const e0=by(d.xtg);ref('exams_meta/'+e0.id+'/open').set(e0.m.open===false).then(()=>toast(e0.m.open===false?'الامتحان اتفتح':'الامتحان اتقفل'))}
- else if(d.xpub){const e0=by(d.xpub);await ref('exams_meta/'+e0.id+'/draft').set(null);toast('اتنشر للطلاب')}
+ else if(d.xtg){const e0=by(d.xtg),op=e0.m.open===false;(op?ref('exams_meta/'+e0.id).update({open:true,draft:false,opensAt:Date.now()}):ref('exams_meta/'+e0.id+'/open').set(false)).then(()=>toast(op?'الامتحان اتفتح':'الامتحان اتقفل'))}
+ else if(d.xpub){const e0=by(d.xpub);await ref('exams_meta/'+e0.id).update({draft:false,open:true,opensAt:Date.now()});toast('اتنشر للطلاب')}
  else if(d.xrs){await ref('exams_meta/'+d.xrs).update({removed:null,removedAt:null,closesAt:null});toast('اتسترجع')}
  else if(d.xd){const e0=by(d.xd);if(!confirm('تحذف «'+e0.title+'»؟\nبيتمسح من القاعدة، ونتايج الطلاب وتفاصيله بتفضل محفوظة في سجل كل طالب.'))return;await removeExam(e0,'teacher');toast('اتحذف')}
  else if(d.xres)resultsDialog(by(d.xres))
@@ -3463,7 +3463,7 @@ const headHTML=()=>{const used=id=>X.qs.filter(q=>q.h===id).length;
   const kind=X.builtin?'mcq':(qs.every(q=>q.t==='essay')?'essay':qs.every(q=>q.t==='mcq')?'mcq':'mixed');
   const les=X.lessons.split('\n').map(x=>x.trim()).filter(Boolean),mn=parseInt(X.minutes,10),oa=X.openMode==='sched'?X.opensAt:null,ca=X.closeMode==='at'?X.closesAt:null,up={},au=audMeta(X.A),pm=D.meta[key]||{};
   if(!X.builtin){const ts=Date.now(),cr=old?old.createdAt||ts:ts,ti=X.title.trim(),de=X.desc.trim();up['exams_custom/'+key]={title:ti,desc:de,kind,layout:X.layout,qj:JSON.stringify(qs),n:qs.length,total:qs.reduce((s,q)=>s+q.pts,0),createdAt:cr,updatedAt:ts,v:3};up['exams_idx/'+key]={title:ti,desc:de,kind,n:qs.length,createdAt:cr,updatedAt:ts}}
-  up['exams_meta/'+key]={open:pm.open===false&&id?false:true,minutes:mn>0?Math.min(300,mn):null,lessons:les.length?les:null,theme:[X.c1,X.c2],icon:X.icon||null,desc:X.desc.trim()||null,opensAt:oa,closesAt:ca,autoDelete:X.autoDelete,audience:au.audience,audTracks:au.audTracks,kind,layout:X.layout,shuffle:X.shuffle,draft:X.draft?true:null,heads:X.heads.length?X.heads:null,ins:X.insL.length?X.insL:null,style:X.style==='card'?'card':null,removed:null,updatedAt:Date.now()};
+  up['exams_meta/'+key]={open:X.draft?(pm.open===false&&id?false:true):true,minutes:mn>0?Math.min(300,mn):null,lessons:les.length?les:null,theme:[X.c1,X.c2],icon:X.icon||null,desc:X.desc.trim()||null,opensAt:X.draft?oa:(X.openMode==='sched'?X.opensAt:Date.now()),closesAt:ca,autoDelete:X.autoDelete,audience:au.audience,audTracks:au.audTracks,kind,layout:X.layout,shuffle:X.shuffle,draft:X.draft?true:false,heads:X.heads.length?X.heads:null,ins:X.insL.length?X.insL:null,style:X.style==='card'?'card':null,removed:null,updatedAt:Date.now()};
   up['challenge/exams/'+key]=X.challenge?{on:true,at:Date.now()}:null;
   try{await ref('').update(up);
    try{if(X.notify&&!X.draft){const text=(X.msgEdited?X.msg:autoMsg()).trim(),tg=audTargets(au),nu={};tg.forEach(u=>nu['adm_msg/'+u]={text,time:Date.now()});if(text&&tg.length)await ref('').update(nu);if(text&&tg.length)pushAuto({type:'exam',title:(id?'تعديل في امتحان':'امتحان جديد')+' 📝',body:text,uids:tg,page:'home',dedupe:'exam:'+key+':'+Math.floor(Date.now()/60000),audLabel:audText(au)})}}catch(eN){try{console.warn('notify',eN&&eN.message)}catch(e2){}}
